@@ -3,16 +3,16 @@
 canvas{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);image-rendering:pixelated;image-rendering:crisp-edges}
 #go{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd76a;font:700 3vw 'Courier New',monospace;background:rgba(0,0,0,.75);cursor:pointer;z-index:2;text-align:center}#go small{display:block;font:400 1.2vw monospace;opacity:.7;margin-top:2vh}</style></head><body>
 <canvas id="c" width="384" height="216"></canvas>
-<div id="go">▶ PRESS START<small>нажми, чтобы запустить · F — полный экран</small></div><audio id="mus" loop></audio>
+<div id="go">▶ PRESS START<small>нажми, чтобы запустить · F — полный экран</small></div><audio id="mus" loop preload="auto"></audio>
 <script>
-const BPM=124,W=384,H=216;
+let BPM=155.5,OFF=0.29;const W=384,H=216;const ENERGY=[0.57, 0.52, 0.25, 0.33, 0.0, 0.41, 0.61, 0.49, 0.51, 0.58, 0.58, 0.0, 0.42, 0.66, 0.44, 0.59, 0.09, 0.32, 0.0, 0.42, 0.5, 0.37, 0.44, 0.3, 0.23, 0.0, 0.41, 0.41, 0.36, 0.42, 0.33, 0.22, 0.06, 0.42, 0.33, 0.44, 0.41, 0.51, 0.13, 0.24, 0.43, 0.46, 0.43, 0.43, 0.48, 0.01, 0.24, 0.4, 0.45, 0.4, 0.39, 0.31, 0.0, 0.32, 0.43, 0.4, 0.4, 0.44, 0.0, 0.0, 0.1, 0.65, 0.57, 0.96, 1.0, 0.63, 0.9, 0.74, 0.55, 0.99, 0.99, 0.7, 0.92, 0.65, 0.67, 0.9, 1.0, 0.83, 0.83, 0.72, 0.68, 0.8, 0.98, 0.93, 0.75, 0.78, 0.73, 0.87, 0.97, 0.99, 0.91, 0.74, 0.77, 0.84, 0.96, 1.0, 0.9, 0.85, 0.68, 0.87, 0.92, 1.0, 0.87, 0.92, 0.6, 0.84, 0.93, 1.0, 0.89, 0.9, 0.7, 0.67, 0.81, 0.97, 0.9, 0.76, 0.75, 0.7, 0.67, 0.96, 0.94, 0.87, 0.18, 0.67, 0.59, 0.95, 1.0, 0.62, 0.86, 0.78, 0.56, 0.96, 1.0, 0.65, 0.93, 0.33, 0.83, 0.92, 0.99, 0.93, 0.91, 0.68, 0.83, 0.9, 1.0, 0.92, 0.77, 0.1, 0.05, 0.0];
 const cv=document.getElementById('c'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
 // персонажи: спрайт целиком + голова/тело для покачивания головой
-const SPR=[{id:'p1',neck:43},{id:'p2',neck:37},{id:'p3',neck:40}];
+const SPR=[{id:'p1',neck:43,hx:32,hw:42,tilt:1,hy:13},{id:'p2',neck:37,hx:27,hw:38,tilt:-1,hy:9},{id:'p3',neck:40,hx:31,hw:40,tilt:1,hy:10}];
 const img=n=>{const i=new Image();i.src='px/'+n+'.png';return i};
 SPR.forEach(s=>{s.head=img(s.id+'_head');s.body=img(s.id+'_body');s.full=img(s.id)});
-const chars=[{s:SPR[0],x:105,ph:0},{s:SPR[1],x:192,ph:.5},{s:SPR[2],x:279,ph:.25}];
-const MOVES=['bob','shuffle','jump','spin','headbang','groove'];chars.forEach((c,i)=>c.move=MOVES[i]);
+const chars=[{s:SPR[0],x:105,ph:0,i:0},{s:SPR[1],x:192,ph:0,i:1},{s:SPR[2],x:279,ph:0,i:2}];
+const MOVES=['groove','step','hype','twist','shuffle','wave'];chars.forEach((c,i)=>c.move=MOVES[i]);
 // ---- музыка-заглушка: чиптюн ----
 let AC;function chip(){if(AC)return;AC=new AudioContext();const out=AC.createGain();out.gain.value=.18;out.connect(AC.destination);
  const spb=60/BPM;let nt=AC.currentTime+.05,st=0;const mel=[0,7,12,7,3,10,15,10,5,12,17,12,7,14,19,14],root=[220,174.6,196,164.8];
@@ -46,22 +46,34 @@ function scene(t,b){const beat=Math.floor(b);
  cx.font='bold 10px monospace';cx.textAlign='left';cx.fillStyle='#fff';cx.fillText('1UP',8,12);cx.fillStyle='#ffd76a';cx.fillText(String(beat*100).padStart(7,'0'),30,12);
  cx.textAlign='right';cx.fillStyle='#ff5fb0';cx.fillText('COMBO x'+(beat%32+1),W-8,12);
 }
-function drawChar(c,b){const S=c.s,ph=b+c.ph,beat=Math.floor(ph),half=Math.floor(ph*2)%2;const fh=S.full.height||118;
- let dx=0,dy=0,flip=false,hx=0,hy=0,lie=false;
+function hat(x,y,w,sw){ // пиксельная новогодняя шапка; x,y — центр полосы меха
+ const h=Math.round(w*.7);for(let i=0;i<h;i++){const k=i/h,ww=Math.max(2,Math.round(w*(1-k)*.92)),off=Math.round(sw*k*k*16);
+  P(x-Math.floor(ww/2)+off,y-2-i,ww,1,(i%7===3)?'#e8404a':'#c81e2c');P(x-Math.floor(ww/2)+off,y-2-i,1,1,'#7a0a18')}
+ const tip=Math.round(sw*16);P(x+tip-3,y-h-5,6,6,'#fff');P(x+tip-2,y-h-6,4,1,'#fff');P(x+tip-2,y-h+1,4,1,'#ddd');
+ P(x-Math.floor(w/2)-1,y-2,w+2,5,'#f4f4f4');for(let i=0;i<w;i+=3)P(x-Math.floor(w/2)+i,y+2,2,1,'#cfcfcf')}
+function drawChar(c,b,en){const S=c.s,ph=b+c.ph,beat=Math.floor(ph),fr=ph-beat;const amp=.45+.55*en;
+ const kick=Math.pow(1-fr,3);         // удар на каждую долю
+ const sway=Math.sin(ph*Math.PI/2);   // цикл на 4 доли
+ let dx=0,dy=0,flip=false,hx=0,hy=0,ux=0,sq=0,tilt=sway;
  switch(c.move){
-  case 'bob':dy=half?-2:0;hy=half?1:0;flip=beat%4>=2;break;
-  case 'shuffle':flip=beat%2===1;dx=beat%2?3:-3;dy=half?-1:0;break;
-  case 'jump':dy=-Math.round(Math.abs(Math.sin(ph*Math.PI))*14);break;
-  case 'spin':flip=Math.floor(ph*4)%2===1;dy=-2;break;
-  case 'headbang':hy=half?3:-1;hx=half?1:0;break;
-  case 'groove':dx=Math.round(Math.sin(ph*Math.PI/2)*6);flip=dx<0;dy=half?-1:0;break}
- const y=206-fh+dy,x=c.x+dx;
- // тень
- P(x-18,206,36,3,'rgba(0,0,0,.5)');
- cx.save();cx.translate(Math.round(x),Math.round(y));if(flip){cx.scale(-1,1)}
- const w=S.full.width;
- cx.drawImage(S.body,-Math.floor(w/2),S.neck-1);
- cx.drawImage(S.head,-Math.floor(w/2)+hx,hy);
+  case 'groove':dx=Math.round(sway*4*amp);ux=Math.round(sway*2);sq=kick*2*amp;hy=Math.round(kick*2*amp);break;
+  case 'step':{const st=Math.floor(ph/2)%2;dx=(st?5:-5);flip=!st;sq=kick*3*amp;hy=Math.round(kick*2);break}
+  case 'hype':dy=-Math.round(Math.max(0,Math.sin(ph*Math.PI))*12*amp);sq=dy===0?3:0;hy=Math.round(kick*3);break;
+  case 'twist':ux=Math.round(Math.sin(ph*Math.PI)*3*amp);dx=-Math.round(Math.sin(ph*Math.PI)*2);sq=kick*2;tilt=Math.sin(ph*Math.PI);break;
+  case 'shuffle':flip=beat%2===1;dx=Math.round(Math.sin(ph*Math.PI/2)*7*amp);sq=kick*2;break;
+  case 'wave':dy=-Math.round(Math.max(0,Math.sin((ph-c.i*.33)*Math.PI))*8*amp);ux=Math.round(sway*2);hy=Math.round(kick*2);break}
+ const w=S.full.width,bh=S.body.height,waist=Math.round(bh*.5),s=Math.round(sq);
+ const floorY=206,x=Math.round(c.x+dx),yb=floorY+dy;
+ P(x-18,floorY,36,3,'rgba(0,0,0,.5)');
+ cx.save();cx.translate(x,0);if(flip)cx.scale(-1,1);
+ const L=-Math.floor(w/2);
+ // ноги (приседают на долю)
+ const legH=bh-waist;cx.drawImage(S.body,0,waist,w,legH,L,yb-legH+s,w,legH-s);
+ // корпус с руками (качается)
+ const uy=yb-legH+s-waist;cx.drawImage(S.body,0,0,w,waist,L+ux,uy,w,waist);
+ // голова + шапка
+ const hy0=uy-S.neck+1+hy;cx.drawImage(S.head,L+ux,hy0);
+ hat(L+ux+S.hx,hy0+S.hy,S.hw*.95|0,(S.tilt*.7+tilt*.35)*(flip?-1:1));
  cx.restore()}
 // ---- прикол: самокат ----
 let gag=null,lastGag=-8;
@@ -73,10 +85,13 @@ function drawGag(t){if(!gag)return;const e=t-gag.t0;if(e>7){gag=null;return}cons
  if(fall&&e>2.8){cx.font='bold 16px monospace';cx.textAlign='center';cx.fillStyle=Math.floor(t*6)%2?'#ffd76a':'#ff5fb0';cx.fillText('БАМ!',x+40,154);for(let i=0;i<3;i++){const a=t*4+i*2.1;P(x+40+Math.cos(a)*22,174+Math.sin(a)*6,3,3,'#ffd76a')}cx.fillStyle='#fff';cx.font='bold 9px monospace';cx.fillText('-3 МЕСЯЦА ПАМЯТИ',x+40,170)}}
 // ---- цикл ----
 let t0=0,lastSwap=-1;
-function frame(ms){const t=ms/1000-t0,b=t*BPM/60;
- const blk=Math.floor(b/8);if(blk!==lastSwap){lastSwap=blk;if(blk%3===2){const m=MOVES[Math.floor(Math.random()*MOVES.length)];chars.forEach(c=>c.move=m)}else chars.forEach(c=>c.move=MOVES[Math.floor(Math.random()*MOVES.length)])}
- if(t-lastGag>18){lastGag=t;gag={t0:t,s:SPR[Math.floor(Math.random()*SPR.length)]}}
- scene(t,b);chars.forEach(c=>drawChar(c,b));drawGag(t);requestAnimationFrame(frame)}
-document.getElementById('go').onclick=()=>{document.getElementById('go').remove();const m=document.getElementById('mus');m.src='music.mp3';m.play().catch(()=>chip());m.onerror=()=>{if(!AC)chip()};t0=performance.now()/1000;requestAnimationFrame(frame)};
+const mus=document.getElementById('mus');let useMus=false;
+function frame(ms){let t=ms/1000-t0;if(useMus&&!mus.paused)t=mus.currentTime;const b=Math.max(0,(t-OFF)*BPM/60);
+ const en=useMus?(ENERGY[Math.min(ENERGY.length-1,Math.floor(t))]||0):.8;
+ const blk=Math.floor(b/16);if(blk!==lastSwap){lastSwap=blk;if(blk%2===1){const m=MOVES[Math.floor(Math.random()*MOVES.length)];chars.forEach(c=>c.move=m)}else chars.forEach(c=>c.move=MOVES[Math.floor(Math.random()*MOVES.length)])}
+ if(t-lastGag>20&&t>8){lastGag=t;gag={t0:t,s:SPR[Math.floor(Math.random()*SPR.length)]}}
+ if(gag&&t<gag.t0)gag=null;
+ scene(t,b);chars.forEach(c=>drawChar(c,b,en));drawGag(t);requestAnimationFrame(frame)}
+document.getElementById('go').onclick=()=>{document.getElementById('go').remove();mus.src='music.mp3';mus.loop=true;mus.play().then(()=>{useMus=true}).catch(()=>{BPM=124;OFF=0;chip()});mus.onerror=()=>{BPM=124;OFF=0;chip()};t0=performance.now()/1000;requestAnimationFrame(frame)};
 addEventListener('keydown',e=>{if(e.key==='f'||e.key==='а')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
 </script></body></html>
