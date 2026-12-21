@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Танцпол — 16 бит</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+canvas{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);image-rendering:pixelated;image-rendering:crisp-edges}
+#go{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd76a;font:700 3vw 'Courier New',monospace;background:rgba(0,0,0,.75);cursor:pointer;z-index:2;text-align:center}#go small{display:block;font:400 1.2vw monospace;opacity:.7;margin-top:2vh}</style></head><body>
+<canvas id="c" width="384" height="216"></canvas>
+<div id="go">▶ PRESS START<small>нажми, чтобы запустить · F — полный экран</small></div><audio id="mus" loop></audio>
+<script>
+const BPM=124,W=384,H=216;
+const cv=document.getElementById('c'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
+// персонажи: спрайт целиком + голова/тело для покачивания головой
+const SPR=[{id:'p1',neck:43},{id:'p2',neck:37},{id:'p3',neck:40}];
+const img=n=>{const i=new Image();i.src='px/'+n+'.png';return i};
+SPR.forEach(s=>{s.head=img(s.id+'_head');s.body=img(s.id+'_body');s.full=img(s.id)});
+const chars=[{s:SPR[0],x:105,ph:0},{s:SPR[1],x:192,ph:.5},{s:SPR[2],x:279,ph:.25}];
+const MOVES=['bob','shuffle','jump','spin','headbang','groove'];chars.forEach((c,i)=>c.move=MOVES[i]);
+// ---- музыка-заглушка: чиптюн ----
+let AC;function chip(){if(AC)return;AC=new AudioContext();const out=AC.createGain();out.gain.value=.18;out.connect(AC.destination);
+ const spb=60/BPM;let nt=AC.currentTime+.05,st=0;const mel=[0,7,12,7,3,10,15,10,5,12,17,12,7,14,19,14],root=[220,174.6,196,164.8];
+ function n(f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02)}
+ (function sch(){while(nt<AC.currentTime+.3){const s=st%16,bar=Math.floor(st/16)%4,r=root[bar];
+  n(r*Math.pow(2,mel[s]/12),nt,spb/4*.9,'square',.25);
+  if(s%4===0)n(r/2,nt,spb*.9,'triangle',.9);
+  if(s%4===0){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(160,nt);o.frequency.exponentialRampToValueAtTime(40,nt+.08);g.gain.setValueAtTime(.7,nt);g.gain.exponentialRampToValueAtTime(.001,nt+.12);o.connect(g);g.connect(out);o.start(nt);o.stop(nt+.15)}
+  if(s%4===2){const b=AC.createBuffer(1,AC.sampleRate*.04,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const x=AC.createBufferSource(),g=AC.createGain();g.gain.value=.25;x.buffer=b;x.connect(g);g.connect(out);x.start(nt)}
+  nt+=spb/4;st++}setTimeout(sch,50)})()}
+// ---- пиксельные утилиты ----
+const P=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)};
+function dither(x0,y0,x1,y1,col,on){ // треугольник-луч с шахматным дизерингом
+ cx.fillStyle=col;for(let y=y0;y<y1;y+=1){const k=(y-y0)/(y1-y0),w=4+k*x1;for(let x=Math.round(x0-w/2);x<x0+w/2;x+=1)if((x+y+on)%2===0)cx.fillRect(x,y,1,1)}}
+// ---- сцена ----
+function scene(t,b){const beat=Math.floor(b);
+ // стена
+ for(let y=0;y<120;y+=2)P(0,y,W,2,`rgb(${24+y/10|0},${8+y/30|0},${40+y/6|0})`);
+ // гирлянды
+ for(let r=0;r<2;r++)for(let i=0;i<32;i++){const x=6+i*12+r*6,y=18+r*14+(i%2?2:0);const on=(i+r+beat)%3===0;P(x,y,2,2,on?['#ffd76a','#ff5fb0'][r]:'#5a3a5a');if(on){P(x-1,y,1,2,'#7a4a40');P(x+2,y,1,2,'#7a4a40')}}
+ // надпись
+ cx.fillStyle=beat%2?'#ffd76a':'#ffb03a';cx.font='bold 12px monospace';cx.textAlign='center';cx.fillText('★ НОВОГОДНИЙ ОСКАР 2027 ★',W/2,50);
+ // диско-шар
+ const bx=W/2-8,by=58;P(W/2,0,1,by,'#777');for(let y=0;y<16;y+=2)for(let x=0;x<16;x+=2){const dx=x-7,dy=y-7;if(dx*dx+dy*dy>56)continue;const v=((x+y+Math.floor(t*8))%6);P(bx+x,by+y,2,2,v===0?'#fff':v<3?'#bbb':'#666')}
+ // лучи
+ const cols=['#ffd76a','#ff5fb0','#8a7bff','#7fffd4'];for(let i=0;i<4;i++){const x=48+i*96+Math.round(Math.sin(t*.8+i)*24);cx.globalAlpha=.3;dither(x,0,70,140,cols[(i+beat)%4],beat);cx.globalAlpha=1}
+ // пол
+ for(let r=0;r<10;r++){const y0=120+r*10;for(let c=0;c<24;c++){const on=(c+r+beat)%2===0;P(c*20,y0,20,10,on?['#3a1050','#102a50','#501030','#105040'][(c+r+beat)%4]:'#140818')}}
+ for(let r=0;r<10;r++)P(0,120+r*10,W,1,'#000');
+ // HUD
+ cx.font='bold 10px monospace';cx.textAlign='left';cx.fillStyle='#fff';cx.fillText('1UP',8,12);cx.fillStyle='#ffd76a';cx.fillText(String(beat*100).padStart(7,'0'),30,12);
+ cx.textAlign='right';cx.fillStyle='#ff5fb0';cx.fillText('COMBO x'+(beat%32+1),W-8,12);
+}
+function drawChar(c,b){const S=c.s,ph=b+c.ph,beat=Math.floor(ph),half=Math.floor(ph*2)%2;const fh=S.full.height||118;
+ let dx=0,dy=0,flip=false,hx=0,hy=0,lie=false;
+ switch(c.move){
+  case 'bob':dy=half?-2:0;hy=half?1:0;flip=beat%4>=2;break;
+  case 'shuffle':flip=beat%2===1;dx=beat%2?3:-3;dy=half?-1:0;break;
+  case 'jump':dy=-Math.round(Math.abs(Math.sin(ph*Math.PI))*14);break;
+  case 'spin':flip=Math.floor(ph*4)%2===1;dy=-2;break;
+  case 'headbang':hy=half?3:-1;hx=half?1:0;break;
+  case 'groove':dx=Math.round(Math.sin(ph*Math.PI/2)*6);flip=dx<0;dy=half?-1:0;break}
+ const y=206-fh+dy,x=c.x+dx;
+ // тень
+ P(x-18,206,36,3,'rgba(0,0,0,.5)');
+ cx.save();cx.translate(Math.round(x),Math.round(y));if(flip){cx.scale(-1,1)}
+ const w=S.full.width;
+ cx.drawImage(S.body,-Math.floor(w/2),S.neck-1);
+ cx.drawImage(S.head,-Math.floor(w/2)+hx,hy);
+ cx.restore()}
+// ---- прикол: самокат ----
+let gag=null,lastGag=-8;
+function drawGag(t){if(!gag)return;const e=t-gag.t0;if(e>7){gag=null;return}const S=gag.s,fh=S.full.height,fw=S.full.width;
+ let x=-60+Math.floor(e*90),fall=e>2.4;if(fall)x=-60+Math.floor(2.4*90)+Math.min(30,Math.floor((e-2.4)*80));
+ // самокат
+ const sx=fall?x-50:x;P(sx-20,214,40,3,'#ccc');P(sx+16,174,3,40,'#ccc');P(sx+10,173,12,3,'#ccc');P(sx-20,216,6,6,'#222');P(sx+14,216,6,6,'#222');
+ cx.save();if(!fall){cx.translate(x-Math.floor(fw/2),212-fh);cx.drawImage(S.full,0,0)}else{cx.translate(x+Math.floor(fh/2),208);cx.rotate(Math.PI/2);cx.drawImage(S.full,-fw,-Math.floor(fh/2))}cx.restore();
+ if(fall&&e>2.8){cx.font='bold 16px monospace';cx.textAlign='center';cx.fillStyle=Math.floor(t*6)%2?'#ffd76a':'#ff5fb0';cx.fillText('БАМ!',x+40,154);for(let i=0;i<3;i++){const a=t*4+i*2.1;P(x+40+Math.cos(a)*22,174+Math.sin(a)*6,3,3,'#ffd76a')}cx.fillStyle='#fff';cx.font='bold 9px monospace';cx.fillText('-3 МЕСЯЦА ПАМЯТИ',x+40,170)}}
+// ---- цикл ----
+let t0=0,lastSwap=-1;
+function frame(ms){const t=ms/1000-t0,b=t*BPM/60;
+ const blk=Math.floor(b/8);if(blk!==lastSwap){lastSwap=blk;if(blk%3===2){const m=MOVES[Math.floor(Math.random()*MOVES.length)];chars.forEach(c=>c.move=m)}else chars.forEach(c=>c.move=MOVES[Math.floor(Math.random()*MOVES.length)])}
+ if(t-lastGag>18){lastGag=t;gag={t0:t,s:SPR[Math.floor(Math.random()*SPR.length)]}}
+ scene(t,b);chars.forEach(c=>drawChar(c,b));drawGag(t);requestAnimationFrame(frame)}
+document.getElementById('go').onclick=()=>{document.getElementById('go').remove();const m=document.getElementById('mus');m.src='music.mp3';m.play().catch(()=>chip());m.onerror=()=>{if(!AC)chip()};t0=performance.now()/1000;requestAnimationFrame(frame)};
+addEventListener('keydown',e=>{if(e.key==='f'||e.key==='а')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+</script></body></html>

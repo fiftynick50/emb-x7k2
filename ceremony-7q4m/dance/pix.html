@@ -12,7 +12,7 @@ const MOVES=['bounce','up','disco','twist','wave','clap','shuffle'];
 const chars=[{c:'c1',x:720,y:1010,s:.58,ph:0,move:'bounce'},{c:'c2',x:1200,y:1010,s:.58,ph:.37,move:'disco'}];
 const rad=d=>d*Math.PI/180;
 // ===== музыка-заглушка (синтез) =====
-let AC,mGain;function synthMusic(){AC=new AudioContext();mGain=AC.createGain();mGain.gain.value=.35;mGain.connect(AC.destination);
+let AC,mGain;function synthMusic(){if(AC)return;AC=new AudioContext();mGain=AC.createGain();mGain.gain.value=.35;mGain.connect(AC.destination);
  const spb=60/BPM;let nt=AC.currentTime+.05,step=0;const bassN=[55,55,65.4,49];
  (function sch(){while(nt<AC.currentTime+.3){const s=step%16;
   if(s%4===0){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,nt);o.frequency.exponentialRampToValueAtTime(40,nt+.12);g.gain.setValueAtTime(1,nt);g.gain.exponentialRampToValueAtTime(.001,nt+.25);o.connect(g);g.connect(mGain);o.start(nt);o.stop(nt+.3)}
