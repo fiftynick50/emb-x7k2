@@ -3,7 +3,7 @@
 #gl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);image-rendering:pixelated;image-rendering:crisp-edges}
 #go{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffd76a;font:700 3vw 'Courier New',monospace;background:rgba(0,0,0,.75);cursor:pointer;z-index:2;text-align:center}#go small{display:block;font:400 1.2vw monospace;opacity:.7;margin-top:2vh}</style></head><body>
 <canvas id="gl" width="1440" height="810"></canvas>
-<div id="go">▶ PRESS START<small>нажми, чтобы запустить · F — полный экран</small></div><div id="say" style="display:none;position:fixed;transform:translate(-50%,-100%);background:#fff;color:#1a1024;font:700 4.2vh 'Courier New',monospace;padding:.9vh 1.6vh;border-radius:.4vh;box-shadow:.5vh .5vh 0 #000a;white-space:nowrap;z-index:2;pointer-events:none"></div><div id="shout" style="display:none;position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font:700 13vh 'Courier New',monospace;color:#ffd76a;text-shadow:0 0 3vh #ff5fb0,.8vh .8vh 0 #000;z-index:3;pointer-events:none">ДИНАСТИЯ!</div><div id="bam" style="display:none;position:fixed;transform:translate(-50%,-100%);text-align:center;font:700 5vh 'Courier New',monospace;text-shadow:0 0 1vh #000,.4vh .4vh 0 #000;pointer-events:none;z-index:1"><div>БАМ!</div><div style="font-size:2.4vh;color:#fff">−3 МЕСЯЦА ПАМЯТИ</div></div><audio id="mus" loop preload="auto"></audio>
+<div id="go">▶ PRESS START<small>нажми, чтобы запустить · F — полный экран</small></div><div id="say" style="display:none;position:fixed;transform:translate(-50%,-100%);background:#fff;color:#1a1024;font:700 4.2vh 'Courier New',monospace;padding:.9vh 1.6vh;border-radius:.4vh;box-shadow:.5vh .5vh 0 #000a;white-space:nowrap;z-index:2;pointer-events:none"></div><div id="cap" style="display:none;position:fixed;left:50%;bottom:9%;transform:translateX(-50%) skewX(-8deg);font:700 7vh 'Courier New',monospace;color:#5fe0ff;text-shadow:0 0 2vh #2a7bff,.6vh .6vh 0 #000;white-space:nowrap;z-index:2;pointer-events:none">СУПЕР КУВЫРОК НИНДЗЯ</div><div id="shout" style="display:none;position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font:700 13vh 'Courier New',monospace;color:#ffd76a;text-shadow:0 0 3vh #ff5fb0,.8vh .8vh 0 #000;z-index:3;pointer-events:none">ДИНАСТИЯ!</div><div id="bam" style="display:none;position:fixed;transform:translate(-50%,-100%);text-align:center;font:700 5vh 'Courier New',monospace;text-shadow:0 0 1vh #000,.4vh .4vh 0 #000;pointer-events:none;z-index:1"><div>БАМ!</div><div style="font-size:2.4vh;color:#fff">−3 МЕСЯЦА ПАМЯТИ</div></div><audio id="mus" loop preload="auto"></audio>
 <script>
 let BPM=155.5,OFF=0.29;const W=384,H=216;const ENERGY=[0.57, 0.52, 0.25, 0.33, 0.0, 0.41, 0.61, 0.49, 0.51, 0.58, 0.58, 0.0, 0.42, 0.66, 0.44, 0.59, 0.09, 0.32, 0.0, 0.42, 0.5, 0.37, 0.44, 0.3, 0.23, 0.0, 0.41, 0.41, 0.36, 0.42, 0.33, 0.22, 0.06, 0.42, 0.33, 0.44, 0.41, 0.51, 0.13, 0.24, 0.43, 0.46, 0.43, 0.43, 0.48, 0.01, 0.24, 0.4, 0.45, 0.4, 0.39, 0.31, 0.0, 0.32, 0.43, 0.4, 0.4, 0.44, 0.0, 0.0, 0.1, 0.65, 0.57, 0.96, 1.0, 0.63, 0.9, 0.74, 0.55, 0.99, 0.99, 0.7, 0.92, 0.65, 0.67, 0.9, 1.0, 0.83, 0.83, 0.72, 0.68, 0.8, 0.98, 0.93, 0.75, 0.78, 0.73, 0.87, 0.97, 0.99, 0.91, 0.74, 0.77, 0.84, 0.96, 1.0, 0.9, 0.85, 0.68, 0.87, 0.92, 1.0, 0.87, 0.92, 0.6, 0.84, 0.93, 1.0, 0.89, 0.9, 0.7, 0.67, 0.81, 0.97, 0.9, 0.76, 0.75, 0.7, 0.67, 0.96, 0.94, 0.87, 0.18, 0.67, 0.59, 0.95, 1.0, 0.62, 0.86, 0.78, 0.56, 0.96, 1.0, 0.65, 0.93, 0.33, 0.83, 0.92, 0.99, 0.93, 0.91, 0.68, 0.83, 0.9, 1.0, 0.92, 0.77, 0.1, 0.05, 0.0];
 let AC;function chip(){if(AC)return;AC=new AudioContext();const out=AC.createGain();out.gain.value=.18;out.connect(AC.destination);
@@ -187,6 +187,11 @@ Object.assign(DANCE,{
  scold(ph){const r={},w=Math.sin(ph*Math.PI*2),n=Math.sin(ph*Math.PI*.5);r['UpperArm.R']=[-1.15+.1*w,0,.1];r['Forearm.R']=[-.75+.4*w,0,0];r['UpperArm.L']=[.15,0,-.85];r['Forearm.L']=[0,0,1.75];
   r.Chest=[.14+.05*w,0,0];r.Head=[.05,.22*n,.06*w];r.Hips=[0,0,.07];return {hip:[.05,0,0],r}},
  sorry(ph){const r={},n=Math.sin(ph*Math.PI*.25);r.Head=[.5,.18*n,0];r.Chest=[.16,0,0];r['UpperArm.L']=[-.35,0,.12];r['UpperArm.R']=[-.35,0,-.12];r['Forearm.L']=[-.5,0,.35];r['Forearm.R']=[-.5,0,-.35];return {hip:[0,0,0],r}},
+ shock(ph,up){const r={},w=.03*Math.sin(ph*Math.PI*6);r['UpperArm.L']=[-.15,0,-1.95+w];r['UpperArm.R']=[-.15,0,1.95-w];r['Forearm.L']=[0,0,-1.95];r['Forearm.R']=[0,0,1.95];r.Chest=[-.14,0,0];r.Head=[-.12-.4*up,0,0];legsBend(r,.18);return {hip:[0,-.03,-.05],r}},
+ flex(ph){const r={},w=.12*Math.sin(ph*Math.PI);r['UpperArm.L']=[0,0,-1.5];r['UpperArm.R']=[0,0,1.5];r['Forearm.L']=[0,0,-1.3+w];r['Forearm.R']=[0,0,1.3-w];r.Head=[-.1,.3*Math.sin(ph*Math.PI/4),0];r.Hips=[0,0,w*.5];return {hip:[0,0,0],r}},
+ tuck(k){const r={};r['Thigh.L']=r['Thigh.R']=[-2.0*k,0,0];r['Shin.L']=r['Shin.R']=[2.2*k,0,0];r.Chest=[.75*k,0,0];r.Head=[.45*k,0,0];r['UpperArm.L']=[-1.3*k-.2,0,-.1];r['UpperArm.R']=[-1.3*k-.2,0,.1];r['Forearm.L']=r['Forearm.R']=[-.5*k,0,0];return {hip:[0,.03,0],r}},
+ star(k){const r={};r['UpperArm.L']=[0,0,-2.6*k];r['UpperArm.R']=[0,0,2.6*k];r['Thigh.L']=[0,0,-.75*k];r['Thigh.R']=[0,0,.75*k];return {hip:[0,.03,0],r}},
+ crouch(k){const r={};legsBend(r,1.3*k);r.Chest=[.5*k,0,0];r['UpperArm.L']=[1.0*k,0,-.2];r['UpperArm.R']=[1.0*k,0,.2];return {hip:[0,0,0],r}},
  hug(ph){const r={},w=.08*Math.sin(ph*Math.PI/2);r['UpperArm.L']=[-1.15,0,-.1];r['UpperArm.R']=[-1.3,0,.1];r['Forearm.L']=[-.15,0,.7];r['Forearm.R']=[-.15,0,-.7];r.Chest=[.08,0,w];r.Head=[.12,.35,.12];r.Hips=[0,0,w];return {hip:[w,0,0],r}},
  wait(ph){const r={},tap=Math.max(0,Math.sin(ph*Math.PI*2));r['UpperArm.L']=[-.75,0,.05];r['Forearm.L']=[-.35,0,1.25];r['UpperArm.R']=[-.6,0,-.05];r['Forearm.R']=[-.35,0,-1.25];r['Foot.R']=[-.35*tap,0,0];r.Head=[0,.12*Math.sin(ph*.4),.08];r.Hips=[0,0,.08];return {hip:[-.06,0,0],r}},
  reach(ph){const r={},w=Math.sin(ph*Math.PI)*.08;legsBend(r,.9);r.Chest=[.75+w,0,0];r.Head=[.2,0,0];r['UpperArm.L']=[-.75+w,0,.1];r['UpperArm.R']=[-.75-w,0,-.1];r['Forearm.L']=r['Forearm.R']=[-.1,0,0];return {hip:[0,0,-.1],r}},
@@ -220,12 +225,19 @@ const scooter={buf:gl.createBuffer(),n:scooterArr.length/17};gl.bindBuffer(gl.AR
 const [tcv,tctx]=mkC(256,96);function bamTex(t){const x=tctx;x.clearRect(0,0,256,96);x.textAlign='center';x.font='bold 46px monospace';x.fillStyle=Math.floor(t*6)%2?'#ffd76a':'#ff5fb0';
  x.fillText('БАМ!',128,46);x.font='bold 17px monospace';x.fillStyle='#fff';x.fillText('-3 МЕСЯЦА ПАМЯТИ',128,80)}
 const ttex=tex();
+const mkB=f=>{const a=[];f(a);const o={buf:gl.createBuffer(),n:a.length/17};gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return o};
+const poolM=mkB(a=>{boxV(a,0,.02,0,2.1,.05,2.1,[.75,.55,.35]);for(let i=0;i<8;i++)for(let j=0;j<8;j++)boxV(a,-.84+i*.24,.04,-.84+j*.24,.24,.05,.24,(i*3+j*5)%7<2?[.45,.85,1]:(i+j)%2?[.1,.5,.85]:[.13,.58,.92])}),drop=mkB(a=>boxV(a,0,0,0,1,1,1,[.75,.93,1]));
+const DR=Array.from({length:110},(_,i)=>{const r=n=>{const v=Math.sin(i*127.1+n*311.7)*43758.5;return v-Math.floor(v)};const a=r(1)*6.283,v=.5+r(2)*2;return [Math.cos(a)*v,3+r(3)*5.2,Math.sin(a)*v,.05+r(4)*.11]});
+function drawWater(t){if(t<56||t>63.3)return;const k=ez((t-56)/.5)*(1-ez((t-62.7)/.5));if(k>.01)drawModel(poolM.buf,poolM.n,mul(trs([POOL[0],0,POOL[1]],[0,0,0,1]),trs([0,0,0],[0,0,0,1],[k,1,k])),null,[.05,.12,.2]);
+ for(const [t1,p] of [[TS+.02,1],[61.62,.6]]){const e=t-t1;if(e<0||e>1.7)continue;DR.forEach(d=>{const y=d[1]*p*e-4.9*e*e;if(y>-.05)drawModel(drop.buf,drop.n,mul(trs([POOL[0]+d[0]*e*p,y+.05,POOL[1]+d[2]*e*p],qax(0,1,0,e*6+d[3]*50)),trs([0,0,0],[0,0,0,1],[d[3],d[3],d[3]])),null,[.15,.2,.25])})}}
 
 function drawModel(buf,n,mod,J,tint){gl.useProgram(CHR);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  const at=[['p',3,0],['n',3,12],['c',3,24],['jj',4,36],['ww',4,52]];at.forEach(([nm,sz,off])=>{const l=gl.getAttribLocation(CHR,nm);if(l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,68,off)});
  gl.uniformMatrix4fv(CHR.loc('uMod'),false,mod);gl.uniform1f(CHR.loc('uSkin'),J?1:0);if(J)gl.uniformMatrix4fv(CHR.loc('uJ[0]'),false,J);gl.uniform3fv(CHR.loc('uTint'),tint);gl.drawArrays(gl.TRIANGLES,0,n);
  at.forEach(([nm])=>{const l=gl.getAttribLocation(CHR,nm);if(l>0)gl.disableVertexAttribArray(l)})}
 const modM=(x,y,z,yaw,pitch,s)=>mul(mul(trs([x,y,z],qax(0,1,0,yaw)),trs([0,0,0],qax(1,0,0,pitch||0))),trs([0,0,0],[0,0,0,1],[s,s,s]));
+const gagOf=c=>gag&&gag.c===c;
+const modA=(x,y,z,yaw,a,s)=>mul(mul(mul(trs([x,y+a.h,z],qax(0,1,0,yaw)),trs([0,0,0],a.z!==undefined?qax(0,0,1,a.z):qax(1,0,0,a.x))),trs([0,-a.h,0],[0,0,0,1])),trs([0,0,0],[0,0,0,1],[s,s,s]));
 const angTo=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 
 // ---- персонажи на сцене ----
@@ -242,13 +254,28 @@ const VFORMS=['center','front','circle','center','tour','front','circle','center
 let gag=null;
 // ---- СЦЕНАРИЙ: до «ДИНАСТИИ» Юля ругает Некита и поднимает его после самоката, после — выходит танцевать ----
 const TD=61.5,BD=159;                        // взрыв бита после крика «ДИНАСТИЯ» (сам крик — 60.3)
-const GAGS=[{t:22.6,mi:0,dir:1,sp:1.6,help:1},{t:45,mi:1},{t:99,mi:1},{t:123.4,mi:0,dir:-1,sp:1.3,help:1}];
-const SAY=[[10.4,12.6,3,'НЕКИТ!!!'],[12.8,15.2,3,'ОПЯТЬ НА САМОКАТ?!'],[15.4,17,0,'ну Юль…'],[17.2,19.4,3,'НИКАКИХ САМОКАТОВ!'],[26,27.6,3,'НЕКИТ!!!'],[31.6,34,3,'Я ЖЕ ГОВОРИЛА!'],[34.3,36.6,3,'живой, и ладно ♥'],[126.8,128.4,3,'ДА ТЫ ИЗДЕВАЕШЬСЯ'],[133,135.4,0,'я больше не буду']];
+const GAGS=[{t:22.6,mi:0,dir:1,sp:1.6,help:1},{t:39.6,mi:1},{t:99,mi:1},{t:123.4,mi:0,dir:-1,sp:1.3,help:1}];
+const SAY=[[10.4,12.6,3,'НЕКИТ!!!'],[12.8,15.2,3,'ОПЯТЬ НА САМОКАТ?!'],[15.4,17,0,'ну Юль…'],[17.2,19.4,3,'НИКАКИХ САМОКАТОВ!'],[26,27.6,3,'НЕКИТ!!!'],[31.6,34,3,'Я ЖЕ ГОВОРИЛА!'],[34.3,36.6,3,'живой, и ладно ♥'],[51.2,53,2,'СМОТРИТЕ, ЧЁ МОГУ'],[55.1,56.7,0,'ОН ЧТО ДЕЛАЕТ?!'],[59.4,60.15,0,'НИХУЯ СЕБЕ!!!'],[126.8,128.4,3,'ДА ТЫ ИЗДЕВАЕШЬСЯ'],[133,135.4,0,'я больше не буду']];
 const SEQ=['twerk','twerk','sway','tango','tango','twerk','all','twerk','tango','tango','fall','fall','twerk','tango','tango'];
 const SIDE={0:[.2,-1.1],1:[-3.3,-.2],2:[2.6,-.8]},JURY={0:[1.35,-.7],1:[-2.5,.1],2:[2.7,.2]};
-const cf={k:0,x:0,z:0,r:6};
-function segAt(t,b){if(t<TD)return t<7.5?'men':t<19.6?'scold':t<22.6?'part':t<38?'rescue':t<60.35?'men':'enter';return SEQ[Math.max(0,Math.min(SEQ.length-1,Math.floor((b-BD)/16)))]}
-function script(c,t,b,seg,camYaw){const Y=c.mi===3,K=c.mi===0,near=(a,z)=>Math.hypot(c.x-a,c.z-z)<.25;
+const cf={k:0,x:0,z:0,r:6,a:0,y:0};
+function segAt(t,b){if(t<TD)return t<7.5?'men':t<19.6?'scold':t<22.6?'part':t<38?'rescue':t<49?'men':t<60.9?'salto':'enter';return SEQ[Math.max(0,Math.min(SEQ.length-1,Math.floor((b-BD)/16)))]}
+// сальто Скорохода: кувырок → колесо → заднее сальто в воду (как на видео с пирса); зависание попадает в тишину трека
+const POOL=[3.3,1.5],TS=59.2,WATCH={1:[-1.7,-.7],0:[-.35,-.9],3:[1.1,-.9]};
+const cl01=x=>Math.max(0,Math.min(1,x)),ez=x=>{x=cl01(x);return x*x*(3-2*x)};
+function salto(t,b,camYaw){const P=(a,z)=>cl01((t-a)/(z-a)),L=(a,z,k)=>a+(z-a)*k,z=1.5;
+ if(t<51)return {pos:[-3.2,z],speed:3.6,face:camYaw,pose:DANCE.flex(b)};
+ if(t<53)return {pos:[-3.2,z],face:camYaw,pose:DANCE.flex(b)};
+ if(t<53.5)return {snap:[L(-3.2,-2.5,P(53,53.5)),z],yaw:Math.PI/2,pose:DANCE.walk(b*1.6)};
+ if(t<54.5){const k=ez(P(53.5,54.5));return {snap:[L(-2.5,-1.1,k),z],yaw:Math.PI/2,pose:DANCE.tuck(Math.sin(Math.PI*cl01(k))**.5),acro:{x:2*Math.PI*k,h:.62,y:0}}}
+ if(t<55)return {snap:[L(-1.1,-.6,P(54.5,55)),z],yaw:Math.PI/2*(1-ez(P(54.75,55))),pose:DANCE.walk(b*1.6)};
+ if(t<56.3){const k=ez(P(55,56.3));return {snap:[L(-.6,1.1,k),z],yaw:0,pose:DANCE.star(Math.min(1,Math.sin(Math.PI*k)*2.2)),acro:{z:-2*Math.PI*k,h:.95,y:0}}}
+ if(t<57.2)return {snap:[L(1.1,1.5,P(56.3,56.8)),z],yaw:-Math.PI/2*ez(P(56.3,56.75)),pose:DANCE.crouch(ez(P(56.6,57.1)))};
+ if(t<TS+.35){const u=P(57.2,TS),q=2*u-1,k=.4*u+.6*(.5+.5*Math.sign(q)*Math.pow(Math.abs(q),2)),y=4*2*k*(1-k)-7*Math.max(0,t-TS);
+  return {snap:[L(1.5,POOL[0],k),z],yaw:-Math.PI/2,pose:k<.12?DANCE.star(k/.12):DANCE.tuck(Math.min(1,Math.sin(Math.PI*cl01((k-.08)/.88))*1.5)),acro:{x:-2*Math.PI*ez(cl01(k*1.02)),h:.85,y},fly:y,under:t>TS}}
+ if(t<61.6)return {snap:POOL,yaw:0,hide:1,under:1,pose:DANCE.star(1)};
+ const k=P(61.6,62.4);return {snap:[L(POOL[0],2.7,k),L(POOL[1],.2,k)],yaw:camYaw,pose:DANCE.star(1-ez(P(62.1,62.4))),acro:{x:0,h:.9,y:-2.1*(1-k)+4*1.5*k*(1-k)},under:k<.3}}
+function script(c,t,b,seg,camYaw){if(c.mi===2&&t>49&&t<62.4)return salto(t,b,camYaw);const Y=c.mi===3,K=c.mi===0,near=(a,z)=>Math.hypot(c.x-a,c.z-z)<.25;
  const face=m=>{const o=dancers.find(q=>q.mi===m);return Math.atan2(o.x-c.x,o.z-c.z)};
  if(gag&&gag.help&&Y){const e=t-gag.t0,g=gag.c,hx=gag.bx+gag.dir*1.15,hz=gag.z0-.5;
   if(e<3.3)return {pos:[gag.dir>0?3.5:-3.4,gag.z0-1.5],face:e<2.4?face(0):face(0),pose:DANCE.wait(b)};
@@ -256,6 +283,7 @@ function script(c,t,b,seg,camYaw){const Y=c.mi===3,K=c.mi===0,near=(a,z)=>Math.h
   const f=Math.min(1,(e-gag.up)/1.1);return {pos:[hx-gag.dir*.25*f,hz+.4*f],face:face(0),glide:1,pose:blendPose(DANCE.reach(b),DANCE.pull(b),f)}}
  if(gag&&gag.help&&!K)return {pos:SIDE[c.mi]};
  switch(seg){
+ case 'salto':{const sk=dancers.find(q=>q.mi===2),W=WATCH[c.mi];return {pos:W,speed:Y?3.4:3,face:Math.atan2(sk.x-c.x,sk.z+1.2-c.z),fast:30,pose:t>56.9?DANCE.shock(b,Math.min(1,Math.max(0,(sk.fly||0)/2))):t>54.9?DANCE.shock(b,0):DANCE.wait(b)}}
  case 'men':case 'enter':if(Y)return seg==='enter'?{pos:[0,1.5],speed:5.5,face:camYaw,pose:DANCE.sway(b)}:{pos:[7.6,1.2],speed:2.8,hide:c.x>7.3};
   if(seg==='enter')return {pos:JURY[c.mi]};return null;
  case 'scold':case 'part':
@@ -290,9 +318,9 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
  const ca=Math.sin(t*.07)*.75+Math.sin(t*.023)*.25,cr=8.6-2*(.5+.5*Math.sin(t*.11)),chh=2.7+.8*Math.sin(t*.05+1);
  let cam=[Math.sin(ca)*cr,chh,Math.cos(ca)*cr],tgt=[Math.sin(t*.13)*.5,1.45,.4];
  {const Yq=dancers.find(q=>q.mi===3),Kq=dancers.find(q=>q.mi===0);let F=null;
-  if(gag)F=[gag.c.x+gag.dir*(t-gag.t0>2.4?.7:0),gag.z0-.2,gag.help&&t-gag.t0>2.4?4.7:5.4];else if(seg==='scold'&&t>9||seg==='rescue'||seg==='fall')F=[(Yq.x+Kq.x)/2,1.7,4.7];else if(seg==='tango')F=[(Yq.x+Kq.x)/2,1.4,4.8];else if(seg==='twerk')F=[0,1.2,Math.floor((b-BD)/8)%2?6.2:5];else if(seg==='sway')F=[0,1.2,5.6];
-  const q=Math.min(1,dt*2.2);cf.k+=((F?1:0)-cf.k)*q;if(F){if(cf.k<.05){cf.x=F[0];cf.z=F[1]}cf.x+=(F[0]-cf.x)*q;cf.z+=(F[1]-cf.z)*q;cf.r+=(F[2]-cf.r)*q}
-  const a2=ca*.55,fc=[cf.x+Math.sin(a2)*cf.r,1.95,cf.z+Math.cos(a2)*cf.r],ft=[cf.x,1.2,cf.z];cam=cam.map((v,i)=>v+(fc[i]-v)*cf.k);tgt=tgt.map((v,i)=>v+(ft[i]-v)*cf.k)}
+  if(gag)F=[gag.c.x+gag.dir*(t-gag.t0>2.4?.7:0),gag.z0-.2,gag.help&&t-gag.t0>2.4?4.7:5.4];else if(seg==='scold'&&t>9||seg==='rescue'||seg==='fall')F=[(Yq.x+Kq.x)/2,1.7,4.7];else if(seg==='salto'||seg==='enter'){const k=dancers.find(q=>q.mi===2),fl=t>57.2&&t<TS+.2;F=t<50.5?null:t<57.2?[k.x*.8+.2,.9,5.2,0,0]:t<TS+.2?[2.1,1.1,4.5,-.75+.75*(t-57.2)/2,.55]:t<60.9?[1.0,.4,5,-.15,.05]:null}else if(seg==='tango')F=[(Yq.x+Kq.x)/2,1.4,4.8];else if(seg==='twerk')F=[0,1.2,Math.floor((b-BD)/8)%2?6.2:5];else if(seg==='sway')F=[0,1.2,5.6];
+  const q=Math.min(1,dt*2.2);cf.k+=((F?1:0)-cf.k)*q;if(F){if(cf.k<.05){cf.x=F[0];cf.z=F[1]}cf.x+=(F[0]-cf.x)*q;cf.z+=(F[1]-cf.z)*q;cf.r+=(F[2]-cf.r)*q}const q3=Math.min(1,dt*3.2);cf.a+=((F&&F[3]||0)-cf.a)*q3;cf.y+=((F&&F[4]||0)-cf.y)*q3;
+  const a2=ca*.55+cf.a,fc=[cf.x+Math.sin(a2)*cf.r,1.95-cf.y*1.1,cf.z+Math.cos(a2)*cf.r],ft=[cf.x,1.2+cf.y,cf.z];cam=cam.map((v,i)=>v+(fc[i]-v)*cf.k);tgt=tgt.map((v,i)=>v+(ft[i]-v)*cf.k)}
  if(window.CAMO){cam=window.CAMO;tgt=[dancers[0].x,1.1,dancers[0].z]}
  const fov=(48-3*pulse*en)*Math.PI/180,V=look(cam,tgt),M=mul(persp(fov,16/9,.1,80),V);
  const R=nrm([V[0],0,V[8]]);
@@ -308,22 +336,22 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
    else if(e<gag.up){const f=Math.min(1,(e-2.4)/.35);pitch=f*1.45;y=.17*(1-f)+.12*f;c.x+=gag.dir*Math.min(.5,(e-2.4)*2.5);pose=DANCE.splat()}
    else{const f=Math.min(1,(e-gag.up)/(gag.help?1.2:.6));pitch=1.45*(1-f);y=.12*(1-f);c.x+=gag.dir*.5;pose=blendPose(DANCE.splat(),gag.help?DANCE.sorry(b):DANCE.groove(b,amp),f)}
    c.gagX=c.x}
-  else{const camYaw=Math.atan2(cam[0]-c.x,cam[2]-c.z),O=(seg==='x'?null:script(c,t,b,seg,camYaw))||{};c.hide=O.hide;const T=O.pos||target(form,c,b,t,N),d=[T[0]-c.x,T[1]-c.z],dist=Math.hypot(...d),st=Math.min(dist,(O.speed||3)*dt);
+  else{const camYaw=Math.atan2(cam[0]-c.x,cam[2]-c.z),O=(seg==='x'?null:script(c,t,b,seg,camYaw))||{};c.hide=O.hide;c.fly=O.fly;c.under=O.under;c.acro=O.acro;if(O.snap){c.x=O.snap[0];c.z=O.snap[1];O.pos=O.snap;O.glide=1}const T=O.pos||target(form,c,b,t,N),d=[T[0]-c.x,T[1]-c.z],dist=Math.hypot(...d),st=Math.min(dist,(O.speed||3)*dt);
    if(dist>1e-4){c.x+=d[0]/dist*st;c.z+=d[1]/dist*st}
    const sp=dt>0?st/dt:0;c.v+=(sp-c.v)*Math.min(1,dt*8);const walking=c.v>.6&&!(O.glide&&dist<.5);c.walkK+=((walking?1:0)-c.walkK)*Math.min(1,dt*6);
    const yawT=walking&&dist>.05?Math.atan2(d[0],d[1]):O.face!==undefined?O.face:camYaw+.25*Math.sin(b*Math.PI/4);
-   c.yaw+=angTo(c.yaw,yawT)*Math.min(1,dt*(O.turn||5));
+   if(O.snap){c.yaw=O.yaw;c.walkK=0;c.v=0}else c.yaw+=angTo(c.yaw,yawT)*Math.min(1,dt*(O.turn||5));
    c.blendT=Math.min(1,c.blendT+dt*2.5);let dp=DANCE[c.move](b+c.i*.0,amp);if(c.prev&&c.blendT<1)dp=blendPose(DANCE[c.prev](b,amp),dp,c.blendT);
-   if(O.pose){c.sp=c.sp?blendPose(c.sp,O.pose,Math.min(1,dt*(O.fast||14))):O.pose;c.sk=Math.min(1,(c.sk||0)+dt*4)}else c.sk=Math.max(0,(c.sk||0)-dt*4);if(c.sk>0&&c.sp)dp=blendPose(dp,c.sp,c.sk);if(O.pitch){pitch=O.pitch;c.lean=1}else c.lean=0;
+   if(O.pose){c.sp=c.sp&&!O.acro?blendPose(c.sp,O.pose,Math.min(1,dt*(O.fast||14))):O.pose;c.sk=O.snap?1:Math.min(1,(c.sk||0)+dt*4)}else c.sk=Math.max(0,(c.sk||0)-dt*4);if(c.sk>0&&c.sp)dp=blendPose(dp,c.sp,c.sk);if(O.pitch){pitch=O.pitch;c.lean=1}else c.lean=0;
    pose=c.walkK>.01?blendPose(dp,DANCE.walk(b*(O.speed>4?1.6:1)),c.walkK):dp}
   if(!c.hide)poses.push({c,pose,pitch,y})});
  // прожекторы
  const solo=(seg==='twerk'||seg==='sway'||seg==='tango')?dancers.find(q=>q.mi===3):seg==='scold'||seg==='rescue'?null:form==='front'||form==='center'?dancers.filter(q=>q.mi<3)[Math.floor(b/32)%N]:null;
  const S=[],SC=[],FIX=[[-6,RH,-4],[6,RH,-4],[-6,RH,4],[6,RH,4]];
  for(let i=0;i<4;i++){let x=Math.sin(t*(.5+i*.13)+i*1.7)*5.5,z=Math.cos(t*(.37+i*.11)+i*2.3)*4;
-  if(solo&&i<2&&en>.5){x=solo.x+(i?.25:-.25);z=solo.z}if(gag&&i>=2){x=gag.c.x;z=gag.c.z}
-  S.push(x,z,1.5+.4*Math.sin(t+i),ef*(.65+.35*pulse));SC.push(...SPOT_COL[(i+Math.floor(b/16))%4])}
- const Ch=[];dancers.forEach(c=>Ch.push(c.x,c.z,1));while(Ch.length<12)Ch.push(0,0,0);
+  if(solo&&i<2&&en>.5){x=solo.x+(i?.25:-.25);z=solo.z}if(gag&&i>=2){x=gag.c.x;z=gag.c.z}const act=seg==='salto'&&t>51&&t<TS+.3;if(act&&i>=2){const k=dancers.find(q=>q.mi===2);x=k.x;z=k.z}
+  S.push(x,z,1.5+.4*Math.sin(t+i),(act&&i>=2?.85:ef)*(.65+.35*pulse));SC.push(...SPOT_COL[(i+Math.floor(b/16))%4])}
+ const Ch=[];dancers.forEach(c=>Ch.push(c.x,c.z,c.under?0:1/(1+.8*(c.fly>0?c.fly:0))));while(Ch.length<12)Ch.push(0,0,0);
  U0={M,t,b,e:en,cam,S,SC,Ch};
  // ---- рендер ----
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.03,.015,.05,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -332,7 +360,8 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
  use(PR.sign);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,stex);gl.uniform1i(PR.sign.loc('tex'),0);draw(PR.sign,mSign);
  const tint=(x,z)=>{let r=[0,0,0];for(let i=0;i<4;i++){const d=Math.hypot(x-S[i*4],z-S[i*4+1])/S[i*4+2];const k=Math.max(0,1-d)*S[i*4+3];r=r.map((v,j)=>v+SC[i*3+j]*k)}return r.map(v=>Math.min(.85,v))};
  use(CHR);
- poses.forEach(({c,pose,pitch,y})=>{const m=MODELS[c.mi];const J=skin(m,window.NOPOSE?{r:{}}:(window.POSE||pose));if(!pitch||c.lean)y+=m.lift*MS;drawModel(m.buf,m.n,modM(c.x,y,c.z,c.yaw,pitch,MS),J,tint(c.x,c.z).map(v=>v*(c.mi===3?.42:1)))});
+ poses.forEach(({c,pose,pitch,y})=>{const m=MODELS[c.mi];const J=skin(m,window.NOPOSE?{r:{}}:(window.POSE||pose));if(!pitch||c.lean)y+=m.lift*MS;drawModel(m.buf,m.n,c.acro&&!gagOf(c)?modA(c.x,y+c.acro.y,c.z,c.yaw,c.acro,MS):modM(c.x,y,c.z,c.yaw,pitch,MS),J,tint(c.x,c.z).map(v=>v*(c.mi===3?.42:1)))});
+ if(seg!=='x')drawWater(t);
  if(gag){const e=t-gag.t0,g=gag.c;let sx=g.x,sy=0,spitch=0,syaw=Math.atan2(gag.dir,0),sc=MS*Math.min(1,e*5);
   if(e>=2.4){sx=gag.sx+gag.dir*Math.min(1.6,(e-2.4)*4);spitch=0;syaw+=Math.min(1.2,(e-2.4)*3)}
   if(e>6.6)sc*=Math.max(0,1-(e-6.6)*3);
@@ -342,7 +371,8 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
    bd.firstChild.style.color=Math.floor(t*6)%2?'#ffd76a':'#ff5fb0'}else bd.style.display='none'}
  else document.getElementById('bam').style.display='none';
  {const q=SAY.find(q=>t>=q[0]&&t<q[1]),bd=document.getElementById('say');if(q&&seg!=='x'){const c=dancers.find(d=>d.mi===q[2]),P4=[c.x,2.12,c.z,1],cl=[0,1,2,3].map(r=>M[r]*P4[0]+M[4+r]*P4[1]+M[8+r]*P4[2]+M[12+r]),rc=cv.getBoundingClientRect();
-   if(bd.textContent!==q[3])bd.textContent=q[3];bd.style.left=(rc.left+(cl[0]/cl[3]*.5+.5)*rc.width)+'px';bd.style.top=(rc.top+(.5-cl[1]/cl[3]*.5)*rc.height)+'px';bd.style.display='block'}else bd.style.display='none';
+   if(bd.textContent!==q[3])bd.textContent=q[3];bd.style.display='block';const hw=bd.offsetWidth/2+rc.width*.1;bd.style.left=Math.max(rc.left+hw,Math.min(rc.right-hw,rc.left+(cl[0]/cl[3]*.5+.5)*rc.width))+'px';bd.style.top=(rc.top+(.5-cl[1]/cl[3]*.5)*rc.height)+'px';bd.style.display='block'}else bd.style.display='none';
+  document.getElementById('cap').style.display=t>53.4&&t<56.6&&seg!=='x'?'block':'none';
   const sh=document.getElementById('shout'),on=t>60.1&&t<61.7;sh.style.display=on?'block':'none';if(on)sh.style.transform='translate(-50%,-50%) scale('+(1+.25*Math.max(0,1-(t-60.1)*4)+.05*Math.sin(t*40))+')'}
  // лучи
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);use(PR.beam);
