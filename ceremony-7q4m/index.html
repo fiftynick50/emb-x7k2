@@ -319,19 +319,37 @@ function render(i,dir){
   old.forEach(o=>{o.classList.remove('on');o.querySelectorAll('video,audio').forEach(v=>v.pause());setTimeout(()=>o.remove(),800)});
   cur=i;onEnter(st,el);updHud();
 }
+
+// ---- фоновая музыка по зонам ----
+let bgKey=null,bgFade=null;
+function bgPlay(file,vol,loop,onfail){bgKey=file;clearInterval(bgFade);bgm.pause();bgm.src=AP+file;bgm.loop=loop!==false;bgm.volume=0;
+ bgm.play().catch(()=>{onfail&&onfail()});let v=0;bgFade=setInterval(()=>{v=Math.min(vol,v+vol/15);bgm.volume=v;if(v>=vol)clearInterval(bgFade)},60)}
+function bgStop(){bgKey=null;clearInterval(bgFade);let v=bgm.volume;bgFade=setInterval(()=>{v=Math.max(0,v-.05);bgm.volume=v;if(v<=0){clearInterval(bgFade);bgm.pause()}},50)}
+function zoneOf(st){const t=st.t;
+ if(t==='standby')return ['bg/zastavka.mp3',.6];if(t==='intro')return ['bg/zastavka.mp3',.12];if(t==='host'||t==='lineup')return ['bg/zastavka.mp3',.4];
+ if(t==='nom'||t==='grid')return ['bg/prolet.mp3',.22];
+ if(t==='aging'||(t==='inter'&&st.k==='aging'))return ['bg/sostarivanie.mp3',.5];
+ if(t==='tarot')return ['bg/taro.mp3',.45];
+ if(t==='stat'||t==='hm'||(t==='inter'&&(st.k==='stats'||st.title==='Honorable mentions')))return ['bg/statistika.mp3',.35];
+ if(t==='final')return ['bg/titry.mp3',.6];
+ return null}
+function bgZone(st){if(st.t==='music')return;const z=zoneOf(st);if(!z){if(bgKey)bgStop();return}
+ if(bgKey===z[0]){clearInterval(bgFade);const tgt=z[1];let v=bgm.volume;bgFade=setInterval(()=>{v+=(tgt-v)*.2;bgm.volume=Math.max(0,Math.min(1,v));if(Math.abs(tgt-v)<.01)clearInterval(bgFade)},60);if(bgm.paused)bgm.play().catch(()=>{});return}
+ bgPlay(z[0],z[1],true)}
 function onEnter(st,el){
   backdrop(['standby','intro','lineup','cat','inter','nowin','final','grid','env'].includes(st.t)?'photo':'stage');
-  if(st.vo)later(()=>playVO(st.vo),500);
+  if(st.t==='cat'){const a=new Audio(AP+'sfx/sting.mp3');a.volume=.55;a.play().catch(()=>{})}
+  if(st.vo)later(()=>playVO(st.vo),st.t==='cat'?2200:500);
   // фоновая музыка: заставка
-  if(st.t==='standby'){bgm.src=AP+'standby.mp3';bgm.volume=.6;bgm.play().catch(()=>{})}else bgm.pause();
+  bgZone(st);
   if(st.t==='intro'){const ps=[...el.querySelectorAll('.seq p')];let t=600;ps.forEach((p,j)=>{later(()=>{ps.forEach(q=>q.classList.remove('on'));p.classList.add('on')},t);t+=Math.max(2200,p.textContent.length*70)})}
   if(st.t==='lineup')[...el.querySelectorAll('.lu')].forEach((x,j)=>later(()=>x.classList.add('on'),300+j*350));
   if(st.t==='grid')[...el.querySelectorAll('.tile')].forEach((x,j)=>later(()=>x.classList.add('on'),200+j*110));
   if(st.t==='env'){later(()=>{sfxRoll=sfx('drumroll',synthRoll,true)},700)}
-  if(st.t==='win'){sfx('fanfare',synthFanfare);confetti();later(()=>confetti(160),900);const v=el.querySelector('video');if(v)v.play().catch(()=>{})}
-  if(st.t==='nowin'){confetti(200)}
+  if(st.t==='win'){sfx('fanfare',synthFanfare);later(()=>{const a=new Audio(AP+'sfx/applause.mp3');a.volume=.7;a.play().catch(()=>{})},1200);confetti();later(()=>confetti(160),900);const v=el.querySelector('video');if(v)v.play().catch(()=>{})}
+  if(st.t==='nowin'){confetti(200);const a=new Audio(AP+'sfx/applause.mp3');a.volume=.7;a.play().catch(()=>{})}
   if(st.t==='final'){later(()=>confetti(300),400);later(()=>confetti(300),2500)}
-  if(st.t==='music'){bgm.src=AP+'music.mp3';bgm.volume=1;bgm.loop=false;bgm.onerror=()=>{const p=el.querySelector('.mph');if(p)p.style.display='block'};bgm.play().catch(()=>{const p=el.querySelector('.mph');if(p)p.style.display='block'})}else{bgm.loop=true}
+  if(st.t==='music'){const ph=()=>{const p=el.querySelector('.mph');if(p)p.style.display='block'};bgm.onerror=ph;bgPlay('music.mp3',1,false,ph)}
   if(st.t==='video'){const v=el.querySelector('video');const ph=el.querySelector('.vph');v.onerror=()=>{v.parentNode.style.display='none';ph.style.display='flex'};v.play().catch(()=>{});}
   if(st.t==='nom'){const n=st.n,ring=el.querySelector('.ring'),blur=el.querySelector('.blur'),dots=[...el.querySelectorAll('.dots i')],bar=el.querySelector('.timer'),head=el.querySelector('.head');
     const list=n.m.length?n.m:[{k:'img',f:'m/hero.jpg',th:'m/hero.jpg'}];
