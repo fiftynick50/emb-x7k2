@@ -2,7 +2,7 @@
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #gl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);image-rendering:pixelated;image-rendering:crisp-edges}
 #go{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffd76a;font:700 3vw 'Courier New',monospace;background:rgba(0,0,0,.75);cursor:pointer;z-index:2;text-align:center}#go small{display:block;font:400 1.2vw monospace;opacity:.7;margin-top:2vh}</style></head><body>
-<canvas id="gl" width="960" height="540"></canvas>
+<canvas id="gl" width="1440" height="810"></canvas>
 <div id="go">▶ PRESS START<small>нажми, чтобы запустить · F — полный экран</small></div><div id="bam" style="display:none;position:fixed;transform:translate(-50%,-100%);text-align:center;font:700 5vh 'Courier New',monospace;text-shadow:0 0 1vh #000,.4vh .4vh 0 #000;pointer-events:none;z-index:1"><div>БАМ!</div><div style="font-size:2.4vh;color:#fff">−3 МЕСЯЦА ПАМЯТИ</div></div><audio id="mus" loop preload="auto"></audio>
 <script>
 let BPM=155.5,OFF=0.29;const W=384,H=216;const ENERGY=[0.57, 0.52, 0.25, 0.33, 0.0, 0.41, 0.61, 0.49, 0.51, 0.58, 0.58, 0.0, 0.42, 0.66, 0.44, 0.59, 0.09, 0.32, 0.0, 0.42, 0.5, 0.37, 0.44, 0.3, 0.23, 0.0, 0.41, 0.41, 0.36, 0.42, 0.33, 0.22, 0.06, 0.42, 0.33, 0.44, 0.41, 0.51, 0.13, 0.24, 0.43, 0.46, 0.43, 0.43, 0.48, 0.01, 0.24, 0.4, 0.45, 0.4, 0.39, 0.31, 0.0, 0.32, 0.43, 0.4, 0.4, 0.44, 0.0, 0.0, 0.1, 0.65, 0.57, 0.96, 1.0, 0.63, 0.9, 0.74, 0.55, 0.99, 0.99, 0.7, 0.92, 0.65, 0.67, 0.9, 1.0, 0.83, 0.83, 0.72, 0.68, 0.8, 0.98, 0.93, 0.75, 0.78, 0.73, 0.87, 0.97, 0.99, 0.91, 0.74, 0.77, 0.84, 0.96, 1.0, 0.9, 0.85, 0.68, 0.87, 0.92, 1.0, 0.87, 0.92, 0.6, 0.84, 0.93, 1.0, 0.89, 0.9, 0.7, 0.67, 0.81, 0.97, 0.9, 0.76, 0.75, 0.7, 0.67, 0.96, 0.94, 0.87, 0.18, 0.67, 0.59, 0.95, 1.0, 0.62, 0.86, 0.78, 0.56, 0.96, 1.0, 0.65, 0.93, 0.33, 0.83, 0.92, 0.99, 0.93, 0.91, 0.68, 0.83, 0.9, 1.0, 0.92, 0.77, 0.1, 0.05, 0.0];
@@ -113,7 +113,7 @@ void main(){mat4 S=uJ[int(jj.x)]*ww.x+uJ[int(jj.y)]*ww.y+uJ[int(jj.z)]*ww.z+uJ[i
 const CHR_FS=`varying vec3 Nn,C;uniform vec3 uTint;
 void main(){vec3 n=normalize(Nn);float key=max(0.,dot(n,normalize(vec3(.3,1.,.7))));float fill=max(0.,dot(n,normalize(vec3(-.7,.2,-.3))));
  vec3 v=normalize(uCam-W);float rim=pow(1.-max(0.,dot(n,v)),3.);
- vec3 col=C*(.3+.6*key+.18*fill+uTint*.75)+(uTint*.8+vec3(.25,.15,.45))*rim*.7;
+ vec3 col=C*(.58+.62*key+.2*fill+uTint*.7)+(uTint*.8+vec3(.25,.15,.45))*rim*.7;
  gl_FragColor=vec4(fog(col),1.);}`;
 const CHR=gl.createProgram();gl.attachShader(CHR,compile(CHR_VS,gl.VERTEX_SHADER));gl.attachShader(CHR,compile(COMMON+CHR_FS,gl.FRAGMENT_SHADER));gl.linkProgram(CHR);
 if(!gl.getProgramParameter(CHR,gl.LINK_STATUS))throw gl.getProgramInfoLog(CHR);CHR.u={};CHR.loc=n=>(n in CHR.u)?CHR.u[n]:(CHR.u[n]=gl.getUniformLocation(CHR,n));
@@ -130,8 +130,10 @@ function trs(t,q,s){const [x,y,z,w]=q,sx=s?s[0]:1,sy=s?s[1]:1,sz=s?s[2]:1;
  return [(1-2*(y*y+z*z))*sx,2*(x*y+z*w)*sx,2*(x*z-y*w)*sx,0, 2*(x*y-z*w)*sy,(1-2*(x*x+z*z))*sy,2*(y*z+x*w)*sy,0, 2*(x*z+y*w)*sz,2*(y*z-x*w)*sz,(1-2*(x*x+y*y))*sz,0, t[0],t[1],t[2],1]}
 
 // ---- загрузка моделей ----
-const MODELS=[{bin:'vox/p1.bin',skel:'vox/p1.json'}];
-const ROSTER=[0];               // какие модели выходят на танцпол (индексы в MODELS)
+const MODELS=['nekit','efim','skor'].map(n=>({bin:'vox/'+n+'.bin',skel:'vox/'+n+'.json'}));
+// у кого какая авария на самокате (у Скорохода — нет, он на самокате не падает)
+const CRASH=['СОТРЯСЕНИЕ','−3 МЕСЯЦА ПАМЯТИ',null];
+const ROSTER=[0,1,2];               // какие модели выходят на танцпол (индексы в MODELS)
 const MS=.58;                   // масштаб модели в сцене
 let ready=false;
 Promise.all(MODELS.map(m=>Promise.all([fetch(m.bin).then(r=>r.arrayBuffer()),fetch(m.skel).then(r=>r.json())]).then(([b,s])=>{
@@ -144,6 +146,7 @@ function skin(m,pose){const s=m.sk,W=[],RC=[],J=new Float32Array(18*16);
   const e=pose.r[j.name];if(e){const Q=E(e[0],e[1],e[2]);q=qmul(qmul(qinv(pc),qmul(Q,pc)),q)}
   const t=j.name==='Hips'&&pose.hip?[j.t[0]+pose.hip[0],j.t[1]+pose.hip[1],j.t[2]+pose.hip[2]]:j.t;
   RC[k]=qmul(pc,q);const L=trs(t,q,j.s);W[k]=j.parent<0?L:mul(W[j.parent],L);J.set(mul(W[k],j.ibm),k*16)}
+ const fi=[m.idx['Foot.L'],m.idx['Foot.R']],lo=Math.min(...fi.map(k=>W[k][13]+.0-(-s[k].ibm[13])));m.lift=(pose.hip&&pose.hip[1]>.02)?Math.max(0,-lo):-lo;
  return J}
 
 // ---- танцы ----
@@ -214,8 +217,8 @@ function target(f,c,b,t,N){const i=c.i;
   case 'zig':{const k=Math.floor(b/16)%3;return [[-3.5,1],[3.5,1],[0,-1.5]][k]}}}
  switch(f){case 'center':return [(i-(N-1)/2)*2.4,.6];case 'front':return [(i-(N-1)/2)*2,2.4];
   case 'circle':{const a=i*2*Math.PI/N+b*.03;return [Math.cos(a)*2.8,Math.sin(a)*2.3]}
-  case 'tour':case 'zig':{const s=t*.42-i*.7;return [Math.cos(s)*5,Math.sin(s)*3.5]}}}
-const VFORMS=['center','tour','front','circle','zig','center','circle','front'];
+  case 'tour':case 'zig':{const s=t*.42-i*.7;return [Math.cos(s)*4.2,Math.sin(s)*2.6]}}}
+const VFORMS=['center','front','circle','center','tour','front','circle','center'];
 let gag=null,lastGag=-30;
 
 // ---- цикл ----
@@ -226,15 +229,15 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
  const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;
  const b=Math.max(0,(t-OFF)*BPM/60),en=useMus||window.FAKE_T!==undefined?(ENERGY[Math.min(ENERGY.length-1,Math.floor(t))]||0):.8,pulse=Math.pow(1-(b%1),2),ef=.3+.7*en;
  const amp=.55+.45*en;
- const mb=Math.floor(b/16);if(mb!==lastMv){lastMv=mb;const m=DMOVES[Math.floor(Math.random()*DMOVES.length)];dancers.forEach((c,i)=>{c.prev=c.move;c.blendT=0;c.move=window.FORCE_MOVE||(mb%2?m:DMOVES[Math.floor(Math.random()*DMOVES.length)])})}
+ const mb=Math.floor(b/16);if(mb!==lastMv){lastMv=mb;/* громко — все трое синхронно, тихо — каждый своё; порядок постоянный, номер всегда одинаковый */const HOT=['hype','shuffle','floss','twist','hype','disco'],COOL=['groove','robot','disco','twist'],sync=en>.6;dancers.forEach((c,i)=>{c.prev=c.move;c.blendT=0;c.move=window.FORCE_MOVE||(sync?HOT[mb%HOT.length]:COOL[(mb+i)%COOL.length])})}
  const N=dancers.length,form=window.FORCE_FORM||(t<6?'center':VFORMS[Math.floor(b/32)%VFORMS.length]);
  // камера
- const ca=Math.sin(t*.07)*.75+Math.sin(t*.023)*.25,cr=9.5-2.6*(.5+.5*Math.sin(t*.11)),chh=3.2+1.2*Math.sin(t*.05+1);
- let cam=[Math.sin(ca)*cr,chh,Math.cos(ca)*cr],tgt=[Math.sin(t*.13)*.5,1.6,0];if(window.CAMO){cam=window.CAMO;tgt=[dancers[0].x,1.1,dancers[0].z]}
+ const ca=Math.sin(t*.07)*.75+Math.sin(t*.023)*.25,cr=8.6-2*(.5+.5*Math.sin(t*.11)),chh=2.7+.8*Math.sin(t*.05+1);
+ let cam=[Math.sin(ca)*cr,chh,Math.cos(ca)*cr],tgt=[Math.sin(t*.13)*.5,1.45,.4];if(window.CAMO){cam=window.CAMO;tgt=[dancers[0].x,1.1,dancers[0].z]}
  const fov=(48-3*pulse*en)*Math.PI/180,V=look(cam,tgt),M=mul(persp(fov,16/9,.1,80),V);
  const R=nrm([V[0],0,V[8]]);
  // прикол
- if(!gag&&!window.NOGAG&&t-lastGag>40&&t>14){lastGag=t;const c=dancers[Math.floor(Math.random()*N)];const dir=c.x>0?-1:1;gag={t0:t,c,x0:c.x,z0:c.z,dir}}
+ if(!gag&&!window.NOGAG&&t-lastGag>40&&t>14){lastGag=t;const cs=dancers.filter(q=>CRASH[q.mi]);window._g=(window._g||0)+1;const c=cs[window._g%cs.length];document.getElementById('bam').lastChild.textContent=CRASH[c.mi];const dir=c.x>0?-1:1;gag={t0:t,c,x0:c.x,z0:c.z,dir}}
  if(gag&&(t-gag.t0>8||t<gag.t0))gag=null;
  // обновление танцоров
  const poses=[];
@@ -266,9 +269,9 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
  gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
  use(PR.floor);draw(PR.floor,mFloor);use(PR.wall);draw(PR.wall,mWall);use(PR.ball);draw(PR.ball,mBall);
  use(PR.sign);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,stex);gl.uniform1i(PR.sign.loc('tex'),0);draw(PR.sign,mSign);
- const tint=(x,z)=>{let r=[0,0,0];for(let i=0;i<4;i++){const d=Math.hypot(x-S[i*4],z-S[i*4+1])/S[i*4+2];const k=Math.max(0,1-d)*S[i*4+3];r=r.map((v,j)=>v+SC[i*3+j]*k)}return r};
+ const tint=(x,z)=>{let r=[0,0,0];for(let i=0;i<4;i++){const d=Math.hypot(x-S[i*4],z-S[i*4+1])/S[i*4+2];const k=Math.max(0,1-d)*S[i*4+3];r=r.map((v,j)=>v+SC[i*3+j]*k)}return r.map(v=>Math.min(.85,v))};
  use(CHR);
- poses.forEach(({c,pose,pitch,y})=>{const m=MODELS[c.mi];const J=skin(m,window.NOPOSE?{r:{}}:(window.POSE||pose));drawModel(m.buf,m.n,modM(c.x,y,c.z,c.yaw,pitch,MS),J,tint(c.x,c.z))});
+ poses.forEach(({c,pose,pitch,y})=>{const m=MODELS[c.mi];const J=skin(m,window.NOPOSE?{r:{}}:(window.POSE||pose));if(!pitch)y+=m.lift*MS;drawModel(m.buf,m.n,modM(c.x,y,c.z,c.yaw,pitch,MS),J,tint(c.x,c.z))});
  if(gag){const e=t-gag.t0,g=gag.c;let sx=g.x,sy=0,spitch=0,syaw=Math.atan2(gag.dir,0),sc=MS*Math.min(1,e*5);
   if(e>=2.4){sx=gag.sx+gag.dir*Math.min(1.6,(e-2.4)*4);spitch=0;syaw+=Math.min(1.2,(e-2.4)*3)}
   if(e>6.6)sc*=Math.max(0,1-(e-6.6)*3);
@@ -288,6 +291,7 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
  gl.bindBuffer(gl.ARRAY_BUFFER,snowB);gl.bufferData(gl.ARRAY_BUFFER,snow,gl.DYNAMIC_DRAW);const sa=gl.getAttribLocation(SN,'p');gl.enableVertexAttribArray(sa);gl.vertexAttribPointer(sa,3,gl.FLOAT,false,0,0);
  for(let k=0;k<6;k++)if(k!==sa)gl.disableVertexAttribArray(k);gl.drawArrays(gl.POINTS,0,NS);gl.depthMask(true)}
 document.getElementById('go').onclick=()=>{document.getElementById('go').remove();mus.src='music.mp3';mus.loop=true;mus.play().then(()=>{useMus=true}).catch(()=>{BPM=124;OFF=0;chip()});mus.onerror=()=>{BPM=124;OFF=0;chip()};t0=performance.now()/1000;requestAnimationFrame(frame)};
+if(location.hash==='#auto')document.getElementById('go').click();
 document.addEventListener('keydown',e=>{if('fFаА'.includes(e.key)){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
 
 </script></body></html>
