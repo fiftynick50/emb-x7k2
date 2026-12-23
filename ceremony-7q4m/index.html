@@ -255,10 +255,10 @@ for(const b of D.order){
       else S.push({t:'ph',title:'Состаривание',what:'Сюда встанут пары фото «было → стало».',path:'a/aging/…'});}
     if(k==='tarot'){sec('Перебивка: Таро');S.push({t:'tarot',vo:'tarot'});}
     if(k==='music'){sec('Перебивка: Музыкальная');S.push({t:'music',vo:'music'});}
-    if(k==='stats'){sec('Перебивка: Статистика + Honorable mentions');S.push({t:'inter',k,emoji:'📊',title:'Статистика года',sub:'и почётные упоминания',pres:D.pres['I:stats'],vo:'stats'});
-      D.stats.forEach(s=>S.push({t:'stat',s,vo:s.v}));
-      S.push({t:'inter',emoji:'🎖',title:'Honorable mentions',sub:'Могли попасть в номинации — но не попали'});
-      if(D.hm.length) D.hm.forEach(h=>S.push({t:'hm',h,vo:h[5]}));
+    if(k==='stats'){sec('Перебивка: Статистика + Honorable mentions');S.push({t:'inter',k,emoji:'📊',title:'Статистика года',sub:'и почётные упоминания',pres:D.pres['I:stats'],vo:'stats',auto:900});
+      D.stats.forEach(s=>S.push({t:'stat',s,vo:s.v,auto:s.k==='quotes'?3000:2200}));
+      S.push({t:'inter',emoji:'🎖',title:'Почётные упоминания',sub:'Те, кто не попал в номинации, хотя очень старался',sting:1,auto:4500});
+      if(D.hm.length) D.hm.forEach((h,i)=>S.push({t:'hm',h,vo:h[5],auto:i<D.hm.length-1?3500:0}));
       else S.push({t:'ph',title:'Honorable mentions',what:'Сюда встанут почётные упоминания (название, пара слов, фото).',path:'config.py → HONORABLE'});}
     continue;
   }
@@ -377,11 +377,16 @@ let winFan=null,hostA=null,danceF=null;
 function onEnter(st,el){
   if(winFan&&st.t!=='win'){const f=winFan;winFan=null;let v=f.volume;const iv=setInterval(()=>{v-=.06;if(v<=0){clearInterval(iv);f.pause()}else f.volume=v},60)}
   backdrop(['standby','intro','host','lineup','cat','inter','nowin','final','grid','env'].includes(st.t)?'photo':'stage');
-  if(st.t==='cat'){const a=new Audio(AP+'sfx/sting.mp3');a.volume=.55;a.play().catch(()=>{})}
+  if(st.t==='cat'||st.sting){const a=new Audio(AP+'sfx/sting.mp3');a.volume=.55;a.play().catch(()=>{})}
   if(st.vo)later(()=>playVO(st.vo),st.t==='cat'?2200:500);
   const duck=t=>{if(!bgKey)return;clearInterval(bgFade);bgFade=setInterval(()=>{const d=t-bgm.volume;if(Math.abs(d)<.012){bgm.volume=t;clearInterval(bgFade)}else bgm.volume=Math.max(0,bgm.volume+Math.sign(d)*.01)},40)};
   const voEnd=f=>{vo.onended=()=>{vo.onended=null;if(S[cur]===st)f()}};
   if(st.t==='stat'||(st.t==='hm'&&st.vo&&!el.querySelector('video')))later(()=>{duck(.13);voEnd(()=>duck(.35))},450);
+  // статистика и упоминания листаются сами: диктор договорил → пауза → дальше (P — остановить, клик — сразу дальше)
+  if(st.auto){const my=cur,key=st.vo&&(el.querySelector('video')?st.vo+'b':st.vo),t0=performance.now();let end=0;
+    const w=()=>{if(cur!==my)return;const n=performance.now(),e=n-t0;
+      if(!end){const mine=key&&vo.src.endsWith('/'+key+'.mp3');if(!key||(mine&&vo.ended)||(mine&&e>9000&&(vo.error||(vo.paused&&vo.currentTime===0)))||e>60000)end=n}
+      if(end&&n-end>=st.auto&&!autoPaused){render(cur+1,1);return}later(w,150)};later(w,700)}
   // фоновая музыка: заставка
   bgZone(st);
   if(st.t==='intro'){ // строки идут ровно за голосом диктора; на имени ведущих слайд перелистывается сам
