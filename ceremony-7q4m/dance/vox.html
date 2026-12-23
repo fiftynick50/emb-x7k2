@@ -1,9 +1,16 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Танцпол 3D — воксели</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #gl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);image-rendering:pixelated;image-rendering:crisp-edges}
-#go{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffd76a;font:700 3vw 'Courier New',monospace;background:rgba(0,0,0,.75);cursor:pointer;z-index:2;text-align:center}#go small{display:block;font:400 1.2vw monospace;opacity:.7;margin-top:2vh}</style></head><body>
+#go{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffd76a;font:700 3vw 'Courier New',monospace;background:rgba(0,0,0,.75);cursor:pointer;z-index:2;text-align:center}#go small{display:block;font:400 1.2vw monospace;opacity:.7;margin-top:2vh}
+#sbar{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);display:flex;gap:.8vh;z-index:5;opacity:0;transition:opacity .3s;pointer-events:none;font:700 2.2vh 'Courier New',monospace}
+#sbar.on{opacity:1;pointer-events:auto}#sbar button{font:inherit;color:#ffd76a;background:#120a1ce8;border:2px solid #ffd76a66;padding:1vh 1.6vh;cursor:pointer}#sbar button:hover{background:#3a2050}
+#sname{min-width:46vh;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#slist{display:none;position:absolute;left:50%;transform:translateX(-50%);width:84vh;box-sizing:border-box;bottom:100%;margin-bottom:.8vh;max-height:86vh;overflow:auto;background:#120a1cf2;border:2px solid #ffd76a66;color:#fff}#slist.on{display:block}
+#slist div{padding:.5vh 1.6vh;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#slist div:hover{background:#3a2050}#slist div.on{color:#ffd76a}
+#now{position:fixed;left:3vh;top:3vh;z-index:3;font:700 2.8vh 'Courier New',monospace;color:#fff;background:#000a;padding:1vh 1.6vh;border-left:.6vh solid #ff5fb0;opacity:0;pointer-events:none}#now.go{animation:nw 5s both}@keyframes nw{0%{opacity:0;transform:translateX(-3vh)}8%,80%{opacity:1;transform:none}100%{opacity:0}}.emb #now{left:11vw}
+</style></head><body>
 <canvas id="gl" width="1440" height="810"></canvas>
-<div id="go">▶ PRESS START<small>нажми, чтобы запустить · F — полный экран</small></div><div id="say" style="display:none;position:fixed;transform:translate(-50%,-100%);background:#fff;color:#1a1024;font:700 4.2vh 'Courier New',monospace;padding:.9vh 1.6vh;border-radius:.4vh;box-shadow:.5vh .5vh 0 #000a;white-space:nowrap;z-index:2;pointer-events:none"></div><div id="cap" style="display:none;position:fixed;left:50%;bottom:9%;transform:translateX(-50%) skewX(-8deg);font:700 7vh 'Courier New',monospace;color:#5fe0ff;text-shadow:0 0 2vh #2a7bff,.6vh .6vh 0 #000;white-space:nowrap;z-index:2;pointer-events:none">СУПЕР КУВЫРОК НИНДЗЯ</div><div id="shout" style="display:none;position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font:700 13vh 'Courier New',monospace;color:#ffd76a;text-shadow:0 0 3vh #ff5fb0,.8vh .8vh 0 #000;z-index:3;pointer-events:none">ДИНАСТИЯ!</div><div id="bam" style="display:none;position:fixed;transform:translate(-50%,-100%);text-align:center;font:700 5vh 'Courier New',monospace;text-shadow:0 0 1vh #000,.4vh .4vh 0 #000;pointer-events:none;z-index:1"><div>БАМ!</div><div style="font-size:2.4vh;color:#fff">−3 МЕСЯЦА ПАМЯТИ</div></div><audio id="mus" loop preload="auto"></audio>
+<div id="go">▶ PRESS START<small>нажми, чтобы запустить · ← → — песни · L — список · F — полный экран</small></div><div id="say" style="display:none;position:fixed;transform:translate(-50%,-100%);background:#fff;color:#1a1024;font:700 4.2vh 'Courier New',monospace;padding:.9vh 1.6vh;border-radius:.4vh;box-shadow:.5vh .5vh 0 #000a;white-space:nowrap;z-index:2;pointer-events:none"></div><div id="cap" style="display:none;position:fixed;left:50%;bottom:9%;transform:translateX(-50%) skewX(-8deg);font:700 7vh 'Courier New',monospace;color:#5fe0ff;text-shadow:0 0 2vh #2a7bff,.6vh .6vh 0 #000;white-space:nowrap;z-index:2;pointer-events:none">СУПЕР КУВЫРОК НИНДЗЯ</div><div id="shout" style="display:none;position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font:700 13vh 'Courier New',monospace;color:#ffd76a;text-shadow:0 0 3vh #ff5fb0,.8vh .8vh 0 #000;z-index:3;pointer-events:none">ДИНАСТИЯ!</div><div id="bam" style="display:none;position:fixed;transform:translate(-50%,-100%);text-align:center;font:700 5vh 'Courier New',monospace;text-shadow:0 0 1vh #000,.4vh .4vh 0 #000;pointer-events:none;z-index:1"><div>БАМ!</div><div style="font-size:2.4vh;color:#fff">−3 МЕСЯЦА ПАМЯТИ</div></div><div id="now"></div><div id="sbar"><div id="slist"></div><button id="sprev" aria-label="Предыдущая песня">◀</button><button id="sname"></button><button id="snext" aria-label="Следующая песня">▶</button></div><audio id="mus" preload="auto"></audio>
 <script>
 let BPM=155.5,OFF=0.29;const W=384,H=216;const ENERGY=[0.57, 0.52, 0.25, 0.33, 0.0, 0.41, 0.61, 0.49, 0.51, 0.58, 0.58, 0.0, 0.42, 0.66, 0.44, 0.59, 0.09, 0.32, 0.0, 0.42, 0.5, 0.37, 0.44, 0.3, 0.23, 0.0, 0.41, 0.41, 0.36, 0.42, 0.33, 0.22, 0.06, 0.42, 0.33, 0.44, 0.41, 0.51, 0.13, 0.24, 0.43, 0.46, 0.43, 0.43, 0.48, 0.01, 0.24, 0.4, 0.45, 0.4, 0.39, 0.31, 0.0, 0.32, 0.43, 0.4, 0.4, 0.44, 0.0, 0.0, 0.1, 0.65, 0.57, 0.96, 1.0, 0.63, 0.9, 0.74, 0.55, 0.99, 0.99, 0.7, 0.92, 0.65, 0.67, 0.9, 1.0, 0.83, 0.83, 0.72, 0.68, 0.8, 0.98, 0.93, 0.75, 0.78, 0.73, 0.87, 0.97, 0.99, 0.91, 0.74, 0.77, 0.84, 0.96, 1.0, 0.9, 0.85, 0.68, 0.87, 0.92, 1.0, 0.87, 0.92, 0.6, 0.84, 0.93, 1.0, 0.89, 0.9, 0.7, 0.67, 0.81, 0.97, 0.9, 0.76, 0.75, 0.7, 0.67, 0.96, 0.94, 0.87, 0.18, 0.67, 0.59, 0.95, 1.0, 0.62, 0.86, 0.78, 0.56, 0.96, 1.0, 0.65, 0.93, 0.33, 0.83, 0.92, 0.99, 0.93, 0.91, 0.68, 0.83, 0.9, 1.0, 0.92, 0.77, 0.1, 0.05, 0.0];
 let AC;function chip(){if(AC)return;AC=new AudioContext();const out=AC.createGain();out.gain.value=.18;out.connect(AC.destination);
@@ -252,6 +259,98 @@ function target(f,c,b,t,N){const i=c.i;
   case 'tour':case 'zig':{const s=t*.42-i*.7;return [Math.cos(s)*4.2,Math.sin(s)*2.6]}}}
 const VFORMS=['center','front','circle','center','tour','front','circle','center'];
 let gag=null;
+// ================= ПЕСНИ: номер на каждую, переключаются на ходу =================
+// kind — рисунок танца, moves — движения, col — цвета прожекторов, half — считать долю вдвое реже (медленнее)
+const SONGS=[{k:'dyn',n:'ДИНАСТИЯ',f:'music.mp3',bpm:155.5,off:.29,e:ENERGY}].concat([{"k": "chicago", "f": "mus/chicago.mp3", "bpm": 88, "off": 0.05, "d": 48, "e": [0.79, 0.88, 0.89, 0.88, 0.93, 1, 0.9, 0.97, 0.83, 0.85, 0.98, 0.95, 0.93, 0.87, 0.82, 0.91, 0.94, 0.93, 0.99, 0.94, 0.96, 0.98, 1, 0.96, 0.97, 0.88, 0.93, 1, 0.87, 0.93, 0.83, 0.87, 0.99, 0.9, 0.94, 0.96, 0.83, 0.88, 0.94, 0.94, 1.0, 0.94, 1.0, 0.91, 0.84, 0.5, 0.45, 0.61]},{"k": "hurricane", "f": "mus/hurricane.mp3", "bpm": 126, "off": 0.05, "d": 46, "e": [0.94, 0.99, 0.9, 0.96, 0.91, 0.94, 0.95, 0.95, 0.99, 0.95, 0.96, 0.99, 1, 0.98, 0.95, 0.95, 1, 0.92, 0.96, 0.97, 0.96, 1.0, 0.97, 0.98, 0.98, 0.99, 0.96, 0.92, 0.91, 0.92, 0.89, 0.98, 0.98, 0.95, 0.93, 0.93, 0.91, 0.92, 0.96, 0.96, 0.96, 1, 0.9, 0.9, 0.89, 0.89]},{"k": "drake", "f": "mus/drake.mp3", "bpm": 111.77, "off": 0.05, "d": 46, "e": [0.79, 0.31, 0.63, 0.92, 0.81, 0.29, 0.2, 0.88, 1, 0.45, 0.21, 0.84, 0.84, 0.69, 0.21, 0.52, 1, 0.88, 0.28, 0.45, 0.88, 0.8, 0.83, 0.17, 0.0]},{"k": "storm", "f": "mus/storm.mp3", "bpm": 137, "off": 0.05, "d": 56, "e": [0.48, 0.63, 0.77, 0.76, 0.84, 0.69, 0.66, 0.72, 0.76, 0.78, 0.84, 0.83, 0.7, 0.72, 0.77, 0.85, 0.91, 0.92, 0.94, 0.91, 0.85, 0.93, 0.95, 0.91, 0.87, 1, 0.88, 0.86, 0.94, 0.89, 0.93, 0.97, 0.97, 0.92, 0.85, 0.97, 0.95, 0.96, 1, 1, 0.92, 0.93, 1.0, 0.46, 0.29, 0.25, 0.24, 0.23, 0.26, 0.27, 0.25, 0.28, 0.28, 0.28, 0.22, 0.15]},{"k": "stiralka", "f": "mus/stiralka.mp3", "bpm": 145, "off": 0.05, "d": 46, "e": [0.08, 0.05, 0.08, 0.83, 0.99, 0.97, 1, 0.99, 1, 0.99, 0.97, 0.97, 0.99, 1, 1.0, 0.96, 0.87, 0.92, 0.87, 0.9, 0.84, 0.89, 0.91, 0.9, 0.9, 0.9, 0.88, 0.93, 0.91, 0.9, 0.86, 0.83, 0.89, 0.88, 0.81, 0.91, 0.88, 0.85, 0.9, 0.96, 0.88, 0.88, 0.9, 0.81, 0.78, 0.77]},{"k": "korzh", "f": "mus/korzh.mp3", "bpm": 140, "off": 0.05, "d": 60, "e": [0.34, 0.24, 0.32, 0.36, 0.33, 0.24, 0.3, 0.34, 0.32, 0.32, 0.31, 0.7, 0.79, 0.81, 0.9, 0.88, 0.92, 0.85, 1.0, 0.65, 0.93, 0.79, 0.9, 0.9, 0.88, 1, 0.56, 0.98, 0.75, 0.92, 0.89, 0.89, 1.0, 0.8, 0.9, 0.71, 0.95, 0.88, 0.9, 0.97, 0.51, 1, 0.79, 0.84, 0.85, 0.93, 0.95, 0.49, 1, 0.84, 0.79, 0.91, 0.89, 0.88, 0.65, 0.97, 0.85, 0.86, 0.89, 0.91]},{"k": "nobody", "f": "mus/nobody.mp3", "bpm": 120, "off": 0.05, "d": 46, "e": [0.82, 1, 0.79, 0.52, 0.71, 0.82, 0.62, 0.66, 0.64, 0.63, 0.61, 0.77, 0.66, 0.78, 0.6, 0.65, 0.61, 0.69, 0.67, 0.8, 0.83, 0.92, 0.76, 0.74, 0.82, 1, 0.78, 0.93, 0.8, 0.93, 0.76, 0.76, 0.82, 1, 0.79, 0.48, 0.71, 0.83, 0.62, 0.68, 0.63, 0.66, 0.57, 0.78, 0.7, 0.78]},{"k": "djo", "f": "mus/djo.mp3", "bpm": 80, "off": 0.05, "d": 60, "e": [0.87, 0.85, 0.83, 0.8, 0.91, 0.78, 0.97, 0.9, 0.97, 0.97, 1.0, 0.89, 0.92, 0.92, 0.81, 0.84, 0.98, 0.78, 0.94, 0.91, 0.93, 0.97, 0.91, 0.75, 0.71, 0.74, 0.59, 0.68, 0.68, 0.59, 0.67, 0.72, 0.59, 0.71, 0.77, 0.67, 0.73, 0.85, 0.74, 0.81, 0.89, 0.89, 0.65, 0.83, 0.8, 0.06, 0.08, 0.19, 0.23, 0.27, 0.34, 0.34, 0.21, 0.48, 0.46, 0.42, 1, 1, 1, 0.86]},{"k": "swim", "f": "mus/swim.mp3", "bpm": 125.29, "off": 0.05, "d": 46, "e": [0.81, 0.89, 0.83, 1, 0.82, 1, 0.93, 0.81, 1.0, 0.83, 0.98, 0.98, 0.8, 1.0, 0.88, 0.98, 0.96, 0.82, 0.99, 0.91, 0.61, 0.89, 0.76, 1, 0.96, 0.9, 0.96, 0.8, 0.98, 0.95, 0.89, 1.0, 0.81, 1.0, 0.97, 0.87, 0.99, 0.85, 0.99, 0.99, 0.87, 0.9, 0.36, 0.27, 0.32, 0.46]},{"k": "dealer", "f": "mus/dealer.mp3", "bpm": 135, "off": 0.05, "d": 46, "e": [1.0, 0.94, 0.94, 0.92, 1, 0.99, 0.94, 0.93, 0.91, 1, 0.91, 0.94, 0.93, 0.92, 0.92, 0.88, 0.97, 0.99, 0.97, 0.94, 0.96, 1.0, 0.88, 0.92, 0.98, 1, 0.87, 0.79, 0.75, 0.96, 0.94, 0.96, 0.93, 0.91, 0.93, 0.95, 0.94, 0.99, 0.97, 0.88, 0.85, 0.46, 0.65, 0.89, 0.95, 0.99]},{"k": "lights", "f": "mus/lights.mp3", "bpm": 132, "off": 0.05, "d": 46, "e": [0.95, 0.99, 0.89, 0.86, 0.74, 1, 0.92, 0.87, 0.91, 0.93, 0.88, 0.92, 0.97, 0.9, 0.85, 0.98, 0.91, 0.83, 0.75, 0.84, 0.99, 0.89, 0.91, 0.89, 0.87, 0.92, 1.0, 0.94, 0.87, 0.91, 0.95, 0.92, 0.8, 0.62, 0.95, 1, 0.94, 0.91, 0.95, 0.93, 0.94, 1, 0.92, 0.91, 0.92, 0.98]},{"k": "uzi", "f": "mus/uzi.mp3", "bpm": 133, "off": 0.05, "d": 46, "e": [0.91, 0.98, 0.89, 0.98, 0.91, 0.96, 0.9, 0.96, 0.95, 0.9, 1, 0.88, 0.89, 0.45, 0.77, 0.89, 0.95, 0.94, 0.88, 1, 0.88, 0.97, 0.93, 0.93, 0.93, 0.97, 0.94, 0.53, 0.62, 0.92, 0.97, 0.92, 0.94, 0.93, 0.95, 0.97, 0.94, 1, 0.9, 0.98, 0.86, 0.81, 0.36, 0.81, 0.97, 0.94]},{"k": "warhol", "f": "mus/warhol.mp3", "bpm": 125, "off": 0.05, "d": 46, "e": [0.9, 0.96, 1.0, 0.92, 0.96, 0.9, 0.92, 0.87, 0.88, 0.92, 0.94, 0.94, 0.94, 0.96, 0.91, 0.83, 0.82, 0.82, 0.83, 0.38, 0.16, 0.31, 0.6, 0.98, 0.96, 1, 0.91, 1, 1.0, 0.87, 0.79, 0.91, 1, 0.96, 0.9, 0.89, 0.81, 0.57, 0.55, 0.62, 0.48, 0.58, 0.75, 0.62, 0.54, 0.56]},{"k": "bumer", "f": "mus/bumer.mp3", "bpm": 150, "off": 0.05, "d": 46, "e": [0.84, 0.9, 0.96, 0.97, 0.88, 0.93, 0.92, 0.93, 0.95, 0.94, 0.95, 0.87, 0.92, 0.95, 0.81, 1, 0.91, 0.87, 0.93, 0.93, 0.91, 0.95, 0.99, 0.89, 0.95, 0.83, 0.97, 0.93, 1, 0.94, 0.84, 1, 0.89, 0.93, 1.0, 0.98, 0.89, 0.94, 0.86, 0.79, 0.81, 0.77, 0.82, 0.82, 0.8, 0.78]},{"k": "nanana", "f": "mus/nanana.mp3", "bpm": 144, "off": 0.05, "d": 38, "e": [0.82, 0.86, 0.84, 0.78, 0.7, 0.76, 0.88, 0.84, 0.84, 0.6, 0.68, 0.79, 0.97, 0.99, 0.99, 1.0, 0.96, 0.9, 0.9, 1.0, 1, 1.0, 0.8, 0.81, 0.88, 0.98, 0.99, 0.99, 1, 0.99, 0.92, 0.87, 0.98, 1.0, 0.99, 0.92, 0.74, 0.87]},{"k": "znak", "f": "mus/znak.mp3", "bpm": 110, "off": 0.05, "d": 46, "e": [0.83, 0.65, 0.73, 0.8, 0.71, 0.88, 0.99, 0.96, 0.93, 0.97, 0.97, 0.93, 0.9, 0.97, 0.96, 0.98, 0.92, 0.96, 1, 1, 0.94, 0.95, 0.82, 0.93, 0.98, 0.93, 0.95, 1, 0.97, 0.92, 0.97, 0.99, 0.99, 0.97, 0.9, 0.97, 0.95, 0.95, 0.92, 0.95, 0.72, 0.8, 0.72, 0.78, 0.76, 0.74]},{"k": "malo", "f": "mus/malo.mp3", "bpm": 130, "off": 0.05, "d": 60, "e": [0.81, 0.8, 0.76, 0.89, 0.92, 0.93, 0.77, 0.79, 0.82, 0.85, 0.93, 0.87, 0.9, 0.87, 0.83, 0.85, 0.84, 0.94, 0.87, 0.92, 0.92, 0.69, 0.79, 0.83, 0.95, 0.94, 0.88, 0.99, 0.98, 0.87, 0.82, 0.84, 0.95, 0.91, 0.91, 0.97, 0.39, 0.86, 0.86, 1.0, 0.95, 0.96, 1, 1, 0.88, 0.82, 0.92, 0.96, 0.94, 0.94, 1, 0.93, 0.16, 0.62, 0.88, 0.82, 0.99, 0.9, 0.94, 0.96]},{"k": "bieber", "f": "mus/bieber.mp3", "bpm": 128, "off": 0.05, "d": 46, "e": [0.9, 0.9, 0.88, 0.91, 1, 1, 0.99, 0.77, 1, 0.84, 0.99, 0.84, 0.73, 0.85, 0.92, 0.98, 0.92, 0.9, 0.87, 0.86, 0.87, 0.89, 0.88, 0.87, 0.94, 0.86, 0.89, 0.88, 0.86, 0.83, 0.94, 0.9, 0.89, 0.9, 0.85, 0.84, 0.86, 0.84, 0.9, 0.87, 0.9, 0.89, 0.88, 0.89, 0.88, 0.86]},{"k": "dtmf", "f": "mus/dtmf.mp3", "bpm": 113, "off": 0.05, "d": 56, "e": [0.34, 0.37, 0.15, 0.37, 0.55, 1, 0.94, 0.94, 1.0, 0.98, 0.98, 0.95, 0.97, 0.95, 0.95, 0.89, 0.96, 0.92, 0.91, 0.45, 0.38, 0.66, 1, 0.94, 0.92, 1, 0.98, 1.0, 0.95, 0.99, 0.92, 0.97, 0.89, 0.97, 0.93, 0.93, 0.99, 0.96, 0.96, 0.85, 0.35, 0.33, 0.24, 0.26, 0.18, 0.15, 0.17, 0.24, 0.24, 0.17, 0.34, 0.36, 0.33, 0.22, 0.21, 0.12]},{"k": "milky", "f": "mus/milky.mp3", "bpm": 130, "off": 0.05, "d": 46, "e": [0.88, 0.93, 0.83, 0.95, 0.89, 0.83, 0.95, 0.92, 0.92, 0.84, 0.94, 0.89, 1, 0.83, 0.96, 0.85, 0.95, 0.93, 0.9, 0.94, 0.84, 0.96, 0.81, 1.0, 0.91, 1, 0.89, 0.95, 0.9, 0.87, 1, 0.89, 1.0, 0.85, 0.95, 0.88, 0.98, 0.88, 0.99, 0.51, 0.5, 0.91, 0.83, 0.94, 0.82, 0.92]},{"k": "weeka", "f": "mus/weeka.mp3", "bpm": 145, "off": 0.05, "d": 46, "e": [0.71, 0.69, 0.95, 0.95, 0.97, 0.96, 0.98, 0.99, 0.98, 0.97, 0.95, 0.98, 0.97, 0.96, 0.97, 1, 0.97, 0.98, 0.98, 0.99, 1.0, 0.98, 0.98, 0.95, 1.0, 0.97, 0.97, 1, 1, 0.97, 0.95, 0.95, 0.92, 0.95, 0.92, 0.94, 0.93, 0.93, 0.94, 0.93, 0.93, 0.95, 0.43, 0.4, 0.44, 0.53]},{"k": "newyear", "f": "mus/newyear.mp3", "bpm": 70, "off": 0.05, "d": 80, "e": [0.86, 0.79, 0.79, 0.87, 0.8, 0.81, 0.72, 0.73, 0.69, 0.65, 0.69, 0.69, 0.72, 0.57, 0.64, 0.7, 0.68, 0.74, 0.66, 0.87, 1.0, 0.99, 1.0, 0.96, 1, 0.97, 1, 1, 0.98, 1, 0.98, 0.66, 0.61, 0.72, 0.89, 0.79, 0.85, 0.79, 0.81, 0.95, 0.73, 0.91, 0.83, 0.86, 0.8, 0.83, 0.93, 0.8, 0.79, 0.79, 0.8, 0.89, 0.79, 0.88, 0.8, 0.84, 0.8, 0.78, 0.89, 0.86, 0.83, 0.68, 0.69, 0.77, 0.76, 0.83, 0.73, 0.77, 0.68, 0.65, 0.81, 0.82, 0.78, 0.77, 0.77, 0.82, 0.59, 0.72, 0.84, 0.71]}]);
+const ST={
+ chicago:{n:'Michael Jackson — Chicago',kind:'battle',moves:['sway','disco','robot','twist'],col:[[1,.75,.3],[1,.45,.2],[1,.9,.6],[.9,.3,.3]]},
+ hurricane:{n:'Justice, Tame Impala — Flower in a Hurricane',kind:'circle',moves:['hype','shuffle','wave'],col:[[.2,.5,1],[.3,.9,1],[1,.4,.8],[.5,.3,1]]},
+ drake:{n:'Drake — 2 Hard 4 the Radio',kind:'battle',moves:['bounce','groove','floss','flexy'],col:[[1,.8,.3],[1,1,.8],[1,.6,.2],[.4,.5,1]]},
+ storm:{n:'GENER8ION, Yung Lean — STORM II',kind:'storm',moves:['stormA','stormB'],col:[[.85,.9,1],[.6,.7,1],[1,1,1],[.7,.8,.95]]},
+ stiralka:{n:'Воскресенский — Стиралка',kind:'line',moves:['wash','bounce','shuffle','wash'],col:[[.3,.9,1],[.9,.95,1],[.2,.6,1],[1,.4,.7]]},
+ korzh:{n:'Макс Корж — Малый повзрослел',kind:'slam',drop:9,moves:['hype'],col:[[1,.2,.15],[1,.5,.2],[1,.1,.3],[1,.8,.7]]},
+ nobody:{n:'Aarne, Toxi$, Big Baby Tape — NOBODY',kind:'line',moves:['groove','bounce','flexy','disco'],col:[[.6,.2,1],[.9,.3,1],[.3,.4,1],[1,.4,.7]]},
+ djo:{n:'Djo — End of Beginning',kind:'slow',moves:['slow'],col:[[1,.55,.35],[1,.7,.5],[.8,.4,.9],[1,.45,.5]]},
+ swim:{n:'BTS — Swim',kind:'circle',moves:['swim','wave','swim','sway'],col:[[.1,.6,1],[.2,.95,.95],[.3,.4,1],[.5,1,.9]]},
+ dealer:{n:"Niko B — Why's this dealer?",kind:'line',moves:['robot','groove','twist','robot'],col:[[.4,1,.4],[1,.9,.3],[.3,.9,.7],[.7,1,.3]]},
+ lights:{n:'KATO, Jon — Turn the Lights Off',kind:'line',dark:1,moves:['hype','disco','shuffle','clap'],col:[[1,.2,.7],[.3,.4,1],[.8,.2,1],[.2,.9,1]]},
+ uzi:{n:'Lil Uzi Vert — What You Saying',kind:'battle',moves:['floss','bounce','shuffle','flexy'],col:[[1,.3,.8],[.6,.3,1],[1,.5,.9],[.3,.8,1]]},
+ warhol:{n:'Kai Angel — andy warhol',kind:'catwalk',moves:['flexy','disco'],col:[[1,1,1],[1,.2,.3],[1,.95,.9],[.9,.1,.5]]},
+ bumer:{n:'Aarne, Платина — На бумере',kind:'line',moves:['bounce','flexy','groove','bounce'],col:[[.4,.5,1],[1,.6,.2],[.8,.85,1],[1,.3,.2]]},
+ nanana:{n:'Aarne, Toxi$, OG Buda — NaNaNa',kind:'boss',moves:['bounce','floss','twist'],col:[[1,.5,.1],[1,.2,.4],[1,.8,.2],[.9,.3,1]]},
+ znak:{n:'Toxi$, Дора — Знак',kind:'circle',moves:['sway','groove','wave','disco'],col:[[1,.3,.55],[1,.5,.7],[.8,.3,1],[1,.6,.6]]},
+ malo:{n:'Егор Крид и др. — Malo 2.0',kind:'line',moves:['shuffle','clap','twist','hype'],col:[[1,.75,.2],[1,.4,.6],[.4,.9,1],[1,.9,.5]]},
+ bieber:{n:'Justin Bieber, Nicki Minaj — Beauty and a Beat',kind:'star',moves:['hype','clap','shuffle'],col:[[1,.3,.8],[.3,.8,1],[.9,.5,1],[.4,1,.9]]},
+ dtmf:{n:'Bad Bunny — DtMF',kind:'photo',drop:47,moves:['sway','twist','groove'],col:[[1,.8,.3],[.3,.95,.6],[1,.5,.3],[1,.9,.6]]},
+ milky:{n:'Milky, David Guetta — Just the Way You Are',kind:'circle',moves:['disco','hype','clap','wave'],col:[[.4,.7,1],[1,.5,.9],[.6,.9,1],[1,.8,.9]]},
+ weeka:{n:'Weeka — Международная',kind:'star',moves:['twerkS','sway','bounce'],col:[[1,.8,.2],[1,.3,.6],[.3,1,.7],[1,.5,.2]]},
+ newyear:{n:'Андрей Катиков, IOWA, FEDUK, OG Buda — Новый год',kind:'slow',moves:['slow'],col:[[.6,.8,1],[1,.85,.6],[.7,.75,1],[1,1,1]]}};
+SONGS.forEach(s=>Object.assign(s,ST[s.k]||{}));
+let SI=0,SS=SONGS[0],songT0=0;
+// ключевые позы: K — массив поз по одной на долю, переход резкий (как удар) и потом замирание
+const keys=(K,ph,sh)=>{const n=K.length,i=((Math.floor(ph)%n)+n)%n,f=ph-Math.floor(ph),e=Math.min(1,f*(sh||3.2)),k=e*e*(3-2*e);return blendPose(K[(i+n-1)%n],K[i],k)};
+const P_=(hip,o)=>({hip,r:o});
+const leg=(k,o)=>{const r={};legsBend(r,k);return Object.assign(r,o)};
+const ARM=(lx,lz,fl,rx,rz,fr)=>({'UpperArm.L':[lx,0,-lz],'UpperArm.R':[rx,0,rz],'Forearm.L':fl,'Forearm.R':fr});
+const KA=[ // STORM: вверх — в кулак к груди — вниз — рывок в сторону
+ P_([0,-.05,0],leg(.2,{...ARM(0,2.75,[0,0,0],0,2.75,[0,0,0]),Head:[-.45,0,0],Chest:[-.12,0,0]})),
+ P_([0,-.22,0],leg(.75,{...ARM(-.7,.1,[-1.9,0,.5],-.7,.1,[-1.9,0,-.5]),Head:[.4,0,0],Chest:[.3,0,0]})),
+ P_([0,-.3,0],leg(1.0,{...ARM(.5,.45,[0,0,0],.5,.45,[0,0,0]),Head:[.65,0,0],Chest:[.75,0,0]})),
+ P_([0,-.05,0],leg(.2,{...ARM(0,1.55,[0,0,0],0,1.55,[0,0,0]),Head:[-.2,0,0],Chest:[-.1,0,0]})),
+ P_([.12,-.18,0],leg(.55,{...ARM(0,1.55,[0,0,-1.5],-1.5,.1,[0,0,0]),Head:[0,.8,0],Chest:[0,.55,0]})),
+ P_([-.12,-.18,0],leg(.55,{...ARM(-1.5,.1,[0,0,0],0,1.55,[0,0,1.5]),Head:[0,-.8,0],Chest:[0,-.55,0]})),
+ P_([0,-.3,0],leg(1.0,{...ARM(-1.2,.15,[-1.3,0,0],-1.2,.15,[-1.3,0,0]),Head:[.5,0,0],Chest:[.5,0,0]})),
+ P_([0,0,0],leg(.1,{...ARM(-1.6,.25,[0,0,0],-1.6,.25,[0,0,0]),Head:[-.3,0,0]}))];
+const KB=[
+ P_([.14,-.15,0],leg(.45,{...ARM(0,2.5,[0,0,0],.3,.3,[0,0,0]),Head:[-.1,.5,.2],Chest:[0,.2,.25]})),
+ P_([-.14,-.15,0],leg(.45,{...ARM(.3,.3,[0,0,0],0,2.5,[0,0,0]),Head:[-.1,-.5,-.2],Chest:[0,-.2,-.25]})),
+ P_([0,-.35,0],leg(1.1,{...ARM(-1.5,.5,[0,0,0],-1.5,.5,[0,0,0]),Head:[.3,0,0],Chest:[.6,0,0]})),
+ P_([0,.0,0],leg(.05,{...ARM(.35,1.0,[0,0,0],.35,1.0,[0,0,0]),Head:[-.55,0,0],Chest:[-.3,0,0]}))];
+const KC=[P_([0,-.05,0],leg(.15,{...ARM(0,2.3,[0,0,.5],0,2.3,[0,0,-.5]),Head:[-.2,0,0]})),P_([0,-.2,0],leg(.6,{...ARM(-1.35,-.12,[-.2,0,.25],-1.35,-.12,[-.2,0,-.25]),Head:[.2,0,0]}))];
+const KF=[0,1,2,3].map(i=>P_([[.12,-.12,.12,-.12][i],-.12,0],leg(.4,{...[ARM(0,1.5,[0,0,-1.4],.2,.5,[0,0,1.6]),ARM(.2,.5,[0,0,-1.6],0,1.5,[0,0,1.4]),ARM(0,1.5,[0,0,-1.4],0,1.5,[0,0,1.4]),ARM(-1.2,0,[-1.2,0,.6],-1.2,0,[-1.2,0,-.6])][i],Head:[-.1,[.4,-.4,0,0][i],0],Hips:[0,0,[.12,-.12,.12,-.12][i]]})));
+Object.assign(DANCE,{
+ stormA:ph=>keys(KA,ph),stormB:ph=>keys(KB,ph),clap:ph=>keys(KC,ph,3),flexy:ph=>keys(KF,ph/2,5),
+ bounce(ph,a){const k=Math.abs(Math.sin(ph*Math.PI)),s=Math.sin(ph*Math.PI/2),r={};legsBend(r,.25+.45*(1-k));r.Hips=[0,.2*s,.1*s];r.Chest=[.12,-.2*s,0];r.Head=[.3*(1-k),.25*s,0];
+  const u=Math.floor(ph/4)%2;r['UpperArm.R']=u?[-.4,0,2.3]:[-1.0-.3*k,0,.15];r['Forearm.R']=u?[-.5*k,0,0]:[-1.0,0,0];r['UpperArm.L']=[-.5-.3*(1-k),0,-.3];r['Forearm.L']=[-1.2,0,0];return {hip:[.1*s,-.1-.1*(1-k),0],r}},
+ wave(ph){const r={},f=k=>Math.sin(ph*Math.PI/2-k);legsBend(r,.25+.12*f(2));r['UpperArm.L']=[0,0,-1.55-.45*f(0)];r['Forearm.L']=[0,0,-.55*f(.8)];r['UpperArm.R']=[0,0,1.55+.45*f(2.6)];r['Forearm.R']=[0,0,.55*f(1.8)];
+  r.Chest=[0,0,.14*f(1.4)];r.Hips=[0,0,-.12*f(1.4)];r.Head=[0,.35*f(1),0];return {hip:[.1*f(1.4),-.08,0],r}},
+ swim(ph){const r={},q=ph*Math.PI/2,L=((q%6.283)+6.283)%6.283,R_=(((q+Math.PI)%6.283)+6.283)%6.283;legsBend(r,.4);r.Chest=[.45,.3*Math.sin(q),0];r.Head=[-.3,-.5*Math.sin(q),0];
+  r['UpperArm.L']=[-L,0,-.2];r['UpperArm.R']=[-R_,0,.2];r['Forearm.L']=r['Forearm.R']=[-.25,0,0];return {hip:[.06*Math.sin(q),-.14,0],r}},
+ wash(ph){const r={},s=Math.sin(ph*Math.PI);legsBend(r,.5);r.Hips=[0,.7*s,0];r.Chest=[.15,.5*s,0];r.Head=[0,.3*s,0];r['UpperArm.L']=[-1.3,0,.1];r['UpperArm.R']=[-1.3,0,-.1];r['Forearm.L']=[-.9,0,.9];r['Forearm.R']=[-.9,0,-.9];return {hip:[0,-.18-.05*Math.abs(s),0],r}},
+ slow(ph){const r={},w=.13*Math.sin(ph*Math.PI/2);r['UpperArm.L']=[-1.25,0,-.12];r['UpperArm.R']=[-1.25,0,.12];r['Forearm.L']=[-.25,0,.55];r['Forearm.R']=[-.25,0,-.55];r.Hips=[0,0,w];r.Chest=[.05,0,-w*.6];r.Head=[.12,.3,w];
+  r['Thigh.L']=[-.12*Math.max(0,w*7),0,0];r['Thigh.R']=[-.12*Math.max(0,-w*7),0,0];return {hip:[w*.6,-.02,0],r}},
+ twerkS:ph=>DANCE.twerk(ph%8),
+ pose1(ph){return P_([0,0,0],{...ARM(0,2.5,[0,0,.4],0,2.5,[0,0,-.4]),Head:[-.15,0,.1]})},
+});
+const PAIR={0:[3,1],3:[0,-1],1:[2,1],2:[1,-1]};
+const ORD={0:1,1:0,2:3,3:2};   // место в ряду: Ефим, Некит, Юля, Скороход
+function songMove(c,b,S,i){const M=S.moves,mi=Math.floor(b/(S.kind==='storm'?16:8));return DANCE[M[(mi+(i||0))%M.length]](b,1)}
+function songScript(c,t,b,camYaw,S){const o=ORD[c.mi],Y=c.mi===3,x4=(o-1.5)*1.45,bar8=Math.floor(b/8),bar16=Math.floor(b/16),E_=x=>({face:camYaw,...x});
+ switch(S.kind){
+ case 'line':{const f=Math.floor(b/16)%3;return E_({pos:f===1?[(o-1.5)*1.5,o%2?.1:1.7]:f===2?[(o-1.5)*1.25,1.9-Math.abs(o-1.5)*.7]:[x4,1.2],pose:songMove(c,b,S)})}
+ case 'circle':{const a=o*Math.PI/2+b*.05,R_=1.55+.35*Math.sin(b*Math.PI/8);return {pos:[Math.cos(a)*R_*1.25,.6+Math.sin(a)*R_],glide:1,speed:4,face:Math.floor(b/16)%2?camYaw:Math.atan2(-Math.cos(a),-Math.sin(a)),pose:songMove(c,b,S,0)}}
+ case 'battle':{const s=[1,3,2,0][bar16%4],me=c.mi===s;if(me)return E_({pos:[0,1.7],speed:4,pose:songMove(c,b,S,bar16)});
+  const l=[0,1,2,3].filter(m=>m!==s).indexOf(c.mi),p=[[-2.1,.6],[0,-.9],[2.1,.6]][l],k=dancers.find(q=>q.mi===s);return {pos:p,face:Math.atan2(k.x-p[0],k.z-p[1])*.6+camYaw*.4,pose:DANCE[bar8%2?'clap':'groove'](b,1)}}
+ case 'star':{if(Y)return E_({pos:[0,1.9],pose:songMove(c,b,S),speed:4});const l=[1,0,2].indexOf(c.mi);return E_({pos:[(l-1)*1.75,.35-(l===1?.55:0)],pose:DANCE[['hype','clap','bounce'][bar8%3]](b,1)})}
+ case 'boss':{if(Y){const on=Math.floor(b/8)%4<3;return {pos:[-2.3,1.5],face:Math.PI/2-.25,pose:on?DANCE.scold(b/2):DANCE.wait(b/2)}}const l=[1,0,2].indexOf(c.mi);return E_({pos:[-.3+l*1.35,.9+(l%2)*.7],pose:songMove(c,b,S,l)})}
+ case 'catwalk':{const L=32,u=((b+o*8)%L)/8;let z,x=(o%2?.42:-.42),pose,face;if(u<1.5){z=-2.6+5*(u/1.5);face=0}else if(u<2.5){z=2.4;face=camYaw;return {pos:[x*1.6,z],face,pose:u<2?DANCE.flexy(b,1):DANCE.pose1(b)}}else{z=2.4-5*((u-2.5)/1.5);face=Math.PI;x*=3.4}
+   return {snap:[c.x+(x-c.x)*.12,z],yaw:c.yaw+angTo(c.yaw,face)*.15,pose:DANCE.walk(b)}}
+ case 'slow':{const [m,g]=PAIR[c.mi],q=Y||c.mi===0,cx=q?-1.15:1.35,cz=q?1.5:.7,th=b*.16+(q?0:1.4),d=.3;return {pos:[cx+Math.cos(th)*d*g,cz+Math.sin(th)*d*g],glide:1,speed:2.5,turn:9,face:Math.atan2(-Math.cos(th)*g,-Math.sin(th)*g),pose:DANCE.slow(b+(g<0?2:0))}}
+ case 'photo':{if(t>S.drop)return E_({pos:[(o-1.5)*.78,1.5+(o%3?.25:0)],speed:4.5,pose:o%2?DANCE.pose1(b):DANCE.flex(b)});const f=Math.floor(b/16)%2;return E_({pos:f?[x4,1.2]:[(o-1.5)*1.3,o%2?.2:1.6],pose:songMove(c,b,S)})}
+ case 'slam':{const pre=t<S.drop;if(Y)return t>S.drop-3.5?{pos:[7.8,1.4],speed:3,hide:c.x>7.3}:E_({pos:[1.6,1.1],pose:DANCE.sway(b/2)});
+  const l=[1,0,2].indexOf(c.mi),a=l*2.094+.6+b*.06;if(pre)return {pos:[Math.cos(a)*1.5,.9+Math.sin(a)*1.2],face:Math.atan2(-Math.cos(a),-Math.sin(a)),pose:DANCE.groove(b/2,1)};
+  const h=Math.abs(Math.cos(b*Math.PI/4)),R_=.36+1.15*Math.pow(h,.8),hit=1-Math.min(1,h*3);return {snap:[Math.cos(a)*R_*1.15,.95+Math.sin(a)*R_],yaw:Math.atan2(-Math.cos(a),-Math.sin(a))+.5*Math.sin(b*Math.PI/8+l),pose:blendPose(DANCE.hype(b,1),DANCE.flex(b),hit*.6)}}
+ case 'storm':return {pos:[(o-1.5)*1.25,1.9],face:0,pose:songMove(c,b-.12*Math.abs(o-1.5)*(Math.floor(b/16)%2),S)};
+ }return null}
+// STORM: пока нет всех 20 моделей, ряды добивают двойники тех, кто есть
+function stormCrowd(b,S,poses){for(let r=0;r<4;r++)for(let i=0;i<4+(r%2);i++){const n=4+(r%2),x=(i-(n-1)/2)*1.25,z=.75-r*1.15,mi=(i*3+r*2+1)%4,w=Math.floor(b/16)%2,dl=w?.12*Math.abs(x)/1.25+.1*(r+1):0;
+  poses.push({c:{mi,x,z,yaw:0,lean:0},pose:songMove(null,b-dl,S),pitch:0,y:(r+1)*.36})}}
+const stepM=mkB(a=>{for(let r=0;r<4;r++)boxV(a,0,(r+1)*.18,.75-r*1.15,6.6,(r+1)*.36,1.15,r%2?[.2,.21,.27]:[.26,.27,.34])});
+function songCam(t,b,S){const sw=Math.sin(b*Math.PI/32);switch(S.kind){
+ case 'storm':{const p=Math.floor(b/16)%4;return p===0?[0,1.2,7.4,0,2.3]:p===1?[0,.4,7,.42,2.2]:p===2?[0,1.2,8.2,-.35,4.2]:[0,1.6,5.4,.1,1.5]}
+ case 'slow':return [.1,1.1,5.8,.5*sw,1.9];case 'slam':return t<S.drop?[.2,.9,6.2,.3*sw,2]:[0,.9,5.2+.5*sw,.9*sw,1.7+.5*Math.sin(b*.1)];
+ case 'catwalk':return [0,.6,6.6,.18*sw,1.6];case 'battle':return [0,.9,5.6,.45*sw,1.9];case 'photo':return t>S.drop?[0,1.6,4.4,0,1.7]:[0,.9,6.2,.4*sw,2];case 'boss':return [-.3,1.1,6,.35*sw,1.9]}
+ return [0,.8,6.3+.4*Math.cos(b*Math.PI/16),.5*sw,2+.35*Math.sin(b*Math.PI/24)]}
 // ---- СЦЕНАРИЙ: до «ДИНАСТИИ» Юля ругает Некита и поднимает его после самоката, после — выходит танцевать ----
 const TD=61.5,BD=159;                        // взрыв бита после крика «ДИНАСТИЯ» (сам крик — 60.3)
 const GAGS=[{t:22.6,mi:0,dir:1,sp:1.6,help:1},{t:39.6,mi:1},{t:99,mi:1},{t:123.4,mi:0,dir:-1,sp:1.3,help:1}];
@@ -259,7 +358,7 @@ const SAY=[[10.4,12.6,3,'НЕКИТ!!!'],[12.8,15.2,3,'ОПЯТЬ НА САМО�
 const SEQ=['twerk','twerk','sway','tango','tango','twerk','all','twerk','tango','tango','fall','fall','twerk','tango','tango'];
 const SIDE={0:[.2,-1.1],1:[-3.3,-.2],2:[2.6,-.8]},JURY={0:[1.35,-.7],1:[-2.5,.1],2:[2.7,.2]};
 const cf={k:0,x:0,z:0,r:6,a:0,y:0};
-function segAt(t,b){if(t<TD)return t<7.5?'men':t<19.6?'scold':t<22.6?'part':t<38?'rescue':t<49?'men':t<60.9?'salto':'enter';return SEQ[Math.max(0,Math.min(SEQ.length-1,Math.floor((b-BD)/16)))]}
+function segAt(t,b){if(SI)return 'song';if(t<TD)return t<7.5?'men':t<19.6?'scold':t<22.6?'part':t<38?'rescue':t<49?'men':t<60.9?'salto':'enter';return SEQ[Math.max(0,Math.min(SEQ.length-1,Math.floor((b-BD)/16)))]}
 // сальто Скорохода: кувырок → колесо → заднее сальто в воду (как на видео с пирса); зависание попадает в тишину трека
 const POOL=[3.3,1.5],TS=59.2,WATCH={1:[-1.7,-.7],0:[-.35,-.9],3:[1.1,-.9]};
 const cl01=x=>Math.max(0,Math.min(1,x)),ez=x=>{x=cl01(x);return x*x*(3-2*x)};
@@ -309,7 +408,7 @@ const SPOT_COL=[[1,.3,.7],[.25,.85,1],[1,.8,.3],[.65,.4,1]];
 function frame(ms){requestAnimationFrame(frame);if(!ready)return;
  let t=ms/1000-t0;if(useMus&&!mus.paused)t=mus.currentTime;if(window.FAKE_T!==undefined)t=window.FAKE_T;
  const pt=lastT,dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;if(t<pt-2){gag=null;dancers.forEach(c=>{if(c.mi===3)c.x=8})}
- const b=Math.max(0,(t-OFF)*BPM/60),en=useMus||window.FAKE_T!==undefined?(ENERGY[Math.min(ENERGY.length-1,Math.floor(t))]||0):.8,pulse=Math.pow(1-(b%1),2),ef=.3+.7*en;
+ const b=Math.max(0,(t-OFF)*BPM/60),en=useMus||window.FAKE_T!==undefined?(SS.e[Math.min(SS.e.length-1,Math.floor(t))]||0):.8,pulse=Math.pow(1-(b%1),2),ef=(.3+.7*en)*(SS.dark&&Math.floor(b/4)%4===3?.12:1);
  const amp=.55+.45*en;
  const mb=Math.floor(b/16);if(mb!==lastMv){lastMv=mb;/* громко — все синхронно, тихо — каждый своё; порядок постоянный, номер всегда одинаковый */const HOT=['hype','shuffle','floss','twist','hype','disco'],COOL=['groove','robot','disco','twist'],sync=en>.6;dancers.forEach((c,i)=>{c.prev=c.move;c.blendT=0;c.move=window.FORCE_MOVE||(sync?HOT[mb%HOT.length]:COOL[(mb+i)%COOL.length])})}
  const seg=window.FORCE_FORM?'x':segAt(t,b);
@@ -321,11 +420,12 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
   if(gag)F=[gag.c.x+gag.dir*(t-gag.t0>2.4?.7:0),gag.z0-.2,gag.help&&t-gag.t0>2.4?4.7:5.4];else if(seg==='scold'&&t>9||seg==='rescue'||seg==='fall')F=[(Yq.x+Kq.x)/2,1.7,4.7];else if(seg==='salto'||seg==='enter'){const k=dancers.find(q=>q.mi===2),fl=t>57.2&&t<TS+.2;F=t<50.5?null:t<57.2?[k.x*.8+.2,.9,5.2,0,0]:t<TS+.2?[2.1,1.1,4.5,-.75+.75*(t-57.2)/2,.55]:t<60.9?[1.0,.4,5,-.15,.05]:null}else if(seg==='tango')F=[(Yq.x+Kq.x)/2,1.4,4.8];else if(seg==='twerk')F=[0,1.2,Math.floor((b-BD)/8)%2?6.2:5];else if(seg==='sway')F=[0,1.2,5.6];
   const q=Math.min(1,dt*2.2);cf.k+=((F?1:0)-cf.k)*q;if(F){if(cf.k<.05){cf.x=F[0];cf.z=F[1]}cf.x+=(F[0]-cf.x)*q;cf.z+=(F[1]-cf.z)*q;cf.r+=(F[2]-cf.r)*q}const q3=Math.min(1,dt*3.2);cf.a+=((F&&F[3]||0)-cf.a)*q3;cf.y+=((F&&F[4]||0)-cf.y)*q3;
   const a2=ca*.55+cf.a,fc=[cf.x+Math.sin(a2)*cf.r,1.95-cf.y*1.1,cf.z+Math.cos(a2)*cf.r],ft=[cf.x,1.2+cf.y,cf.z];cam=cam.map((v,i)=>v+(fc[i]-v)*cf.k);tgt=tgt.map((v,i)=>v+(ft[i]-v)*cf.k)}
+ if(SI){const [cx,cz,cr,a,h]=songCam(t,b,SS);cam=[cx+Math.sin(a)*cr,h,cz+Math.cos(a)*cr];tgt=[cx,SS.kind==='storm'?1.5:1.15,cz]}
  if(window.CAMO){cam=window.CAMO;tgt=[dancers[0].x,1.1,dancers[0].z]}
  const fov=(48-3*pulse*en)*Math.PI/180,V=look(cam,tgt),M=mul(persp(fov,16/9,.1,80),V);
  const R=nrm([V[0],0,V[8]]);
  // прикол
- if(!gag&&!window.NOGAG){const q=GAGS.find(q=>pt<q.t&&t>=q.t&&t<q.t+1);if(q){const c=dancers.find(d=>d.mi===q.mi),dir=q.dir||(c.x>0?-1:1),sp=q.sp||1.9;document.getElementById('bam').lastChild.textContent=CRASH[c.mi];gag={t0:t,c,x0:c.x,z0:q.help?Math.max(1.9,c.z):Math.max(1.7,c.z),zs:c.z,dir,sp,help:q.help,up:q.help?7:6.4,bx:c.x+dir*(sp*2.4+.5)}}}
+ if(!gag&&!window.NOGAG&&!SI){const q=GAGS.find(q=>pt<q.t&&t>=q.t&&t<q.t+1);if(q){const c=dancers.find(d=>d.mi===q.mi),dir=q.dir||(c.x>0?-1:1),sp=q.sp||1.9;document.getElementById('bam').lastChild.textContent=CRASH[c.mi];gag={t0:t,c,x0:c.x,z0:q.help?Math.max(1.9,c.z):Math.max(1.7,c.z),zs:c.z,dir,sp,help:q.help,up:q.help?7:6.4,bx:c.x+dir*(sp*2.4+.5)}}}
  if(gag&&(t-gag.t0>gag.up+1.6||t<gag.t0))gag=null;
  // обновление танцоров
  const poses=[];
@@ -336,7 +436,7 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
    else if(e<gag.up){const f=Math.min(1,(e-2.4)/.35);pitch=f*1.45;y=.17*(1-f)+.12*f;c.x+=gag.dir*Math.min(.5,(e-2.4)*2.5);pose=DANCE.splat()}
    else{const f=Math.min(1,(e-gag.up)/(gag.help?1.2:.6));pitch=1.45*(1-f);y=.12*(1-f);c.x+=gag.dir*.5;pose=blendPose(DANCE.splat(),gag.help?DANCE.sorry(b):DANCE.groove(b,amp),f)}
    c.gagX=c.x}
-  else{const camYaw=Math.atan2(cam[0]-c.x,cam[2]-c.z),O=(seg==='x'?null:script(c,t,b,seg,camYaw))||{};c.hide=O.hide;c.fly=O.fly;c.under=O.under;c.acro=O.acro;if(O.snap){c.x=O.snap[0];c.z=O.snap[1];O.pos=O.snap;O.glide=1}const T=O.pos||target(form,c,b,t,N),d=[T[0]-c.x,T[1]-c.z],dist=Math.hypot(...d),st=Math.min(dist,(O.speed||3)*dt);
+  else{const camYaw=Math.atan2(cam[0]-c.x,cam[2]-c.z),O=(seg==='x'?null:SI?songScript(c,t,b,camYaw,SS):script(c,t,b,seg,camYaw))||{};c.hide=O.hide;c.fly=O.fly;c.under=O.under;c.acro=O.acro;if(O.snap){c.x=O.snap[0];c.z=O.snap[1];O.pos=O.snap;O.glide=1}const T=O.pos||target(form,c,b,t,N),d=[T[0]-c.x,T[1]-c.z],dist=Math.hypot(...d),st=Math.min(dist,(O.speed||3)*dt);
    if(dist>1e-4){c.x+=d[0]/dist*st;c.z+=d[1]/dist*st}
    const sp=dt>0?st/dt:0;c.v+=(sp-c.v)*Math.min(1,dt*8);const walking=c.v>.6&&!(O.glide&&dist<.5);c.walkK+=((walking?1:0)-c.walkK)*Math.min(1,dt*6);
    const yawT=walking&&dist>.05?Math.atan2(d[0],d[1]):O.face!==undefined?O.face:camYaw+.25*Math.sin(b*Math.PI/4);
@@ -345,12 +445,13 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
    if(O.pose){c.sp=c.sp&&!O.acro?blendPose(c.sp,O.pose,Math.min(1,dt*(O.fast||14))):O.pose;c.sk=O.snap?1:Math.min(1,(c.sk||0)+dt*4)}else c.sk=Math.max(0,(c.sk||0)-dt*4);if(c.sk>0&&c.sp)dp=blendPose(dp,c.sp,c.sk);if(O.pitch){pitch=O.pitch;c.lean=1}else c.lean=0;
    pose=c.walkK>.01?blendPose(dp,DANCE.walk(b*(O.speed>4?1.6:1)),c.walkK):dp}
   if(!c.hide)poses.push({c,pose,pitch,y})});
+ if(SS.kind==='storm')stormCrowd(b,SS,poses);
  // прожекторы
- const solo=(seg==='twerk'||seg==='sway'||seg==='tango')?dancers.find(q=>q.mi===3):seg==='scold'||seg==='rescue'?null:form==='front'||form==='center'?dancers.filter(q=>q.mi<3)[Math.floor(b/32)%N]:null;
+ const solo=SI?(SS.kind==='star'?dancers.find(q=>q.mi===3):SS.kind==='battle'?dancers.find(q=>q.mi===[1,3,2,0][Math.floor(b/16)%4]):null):(seg==='twerk'||seg==='sway'||seg==='tango')?dancers.find(q=>q.mi===3):seg==='scold'||seg==='rescue'?null:form==='front'||form==='center'?dancers.filter(q=>q.mi<3)[Math.floor(b/32)%N]:null;
  const S=[],SC=[],FIX=[[-6,RH,-4],[6,RH,-4],[-6,RH,4],[6,RH,4]];
  for(let i=0;i<4;i++){let x=Math.sin(t*(.5+i*.13)+i*1.7)*5.5,z=Math.cos(t*(.37+i*.11)+i*2.3)*4;
   if(solo&&i<2&&en>.5){x=solo.x+(i?.25:-.25);z=solo.z}if(gag&&i>=2){x=gag.c.x;z=gag.c.z}const act=seg==='salto'&&t>51&&t<TS+.3;if(act&&i>=2){const k=dancers.find(q=>q.mi===2);x=k.x;z=k.z}
-  S.push(x,z,1.5+.4*Math.sin(t+i),(act&&i>=2?.85:ef)*(.65+.35*pulse));SC.push(...SPOT_COL[(i+Math.floor(b/16))%4])}
+  S.push(x,z,1.5+.4*Math.sin(t+i),(act&&i>=2?.85:ef)*(.65+.35*pulse));SC.push(...(SS.col||SPOT_COL)[(i+Math.floor(b/16))%4])}
  const Ch=[];dancers.forEach(c=>Ch.push(c.x,c.z,c.under?0:1/(1+.8*(c.fly>0?c.fly:0))));while(Ch.length<12)Ch.push(0,0,0);
  U0={M,t,b,e:en,cam,S,SC,Ch};
  // ---- рендер ----
@@ -360,8 +461,9 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
  use(PR.sign);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,stex);gl.uniform1i(PR.sign.loc('tex'),0);draw(PR.sign,mSign);
  const tint=(x,z)=>{let r=[0,0,0];for(let i=0;i<4;i++){const d=Math.hypot(x-S[i*4],z-S[i*4+1])/S[i*4+2];const k=Math.max(0,1-d)*S[i*4+3];r=r.map((v,j)=>v+SC[i*3+j]*k)}return r.map(v=>Math.min(.85,v))};
  use(CHR);
+ if(SS.kind==='storm')drawModel(stepM.buf,stepM.n,modM(0,0,0,0,0,1),null,[.12,.12,.15]);
  poses.forEach(({c,pose,pitch,y})=>{const m=MODELS[c.mi];const J=skin(m,window.NOPOSE?{r:{}}:(window.POSE||pose));if(!pitch||c.lean)y+=m.lift*MS;drawModel(m.buf,m.n,c.acro&&!gagOf(c)?modA(c.x,y+c.acro.y,c.z,c.yaw,c.acro,MS):modM(c.x,y,c.z,c.yaw,pitch,MS),J,tint(c.x,c.z).map(v=>v*(c.mi===3?.42:1)))});
- if(seg!=='x')drawWater(t);
+ if((seg!=='x'&&!SI))drawWater(t);
  if(gag){const e=t-gag.t0,g=gag.c;let sx=g.x,sy=0,spitch=0,syaw=Math.atan2(gag.dir,0),sc=MS*Math.min(1,e*5);
   if(e>=2.4){sx=gag.sx+gag.dir*Math.min(1.6,(e-2.4)*4);spitch=0;syaw+=Math.min(1.2,(e-2.4)*3)}
   if(e>6.6)sc*=Math.max(0,1-(e-6.6)*3);
@@ -370,10 +472,10 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
    const rc=cv.getBoundingClientRect();bd.style.left=(rc.left+(cl[0]/cl[3]*.5+.5)*rc.width)+'px';bd.style.top=(rc.top+(.5-cl[1]/cl[3]*.5)*rc.height)+'px';bd.style.display='block';
    bd.firstChild.style.color=Math.floor(t*6)%2?'#ffd76a':'#ff5fb0'}else bd.style.display='none'}
  else document.getElementById('bam').style.display='none';
- {const q=SAY.find(q=>t>=q[0]&&t<q[1]),bd=document.getElementById('say');if(q&&seg!=='x'){const c=dancers.find(d=>d.mi===q[2]),P4=[c.x,2.12,c.z,1],cl=[0,1,2,3].map(r=>M[r]*P4[0]+M[4+r]*P4[1]+M[8+r]*P4[2]+M[12+r]),rc=cv.getBoundingClientRect();
+ {const q=SAY.find(q=>t>=q[0]&&t<q[1]),bd=document.getElementById('say');if(q&&(seg!=='x'&&!SI)){const c=dancers.find(d=>d.mi===q[2]),P4=[c.x,2.12,c.z,1],cl=[0,1,2,3].map(r=>M[r]*P4[0]+M[4+r]*P4[1]+M[8+r]*P4[2]+M[12+r]),rc=cv.getBoundingClientRect();
    if(bd.textContent!==q[3])bd.textContent=q[3];bd.style.display='block';const hw=bd.offsetWidth/2+rc.width*.1;bd.style.left=Math.max(rc.left+hw,Math.min(rc.right-hw,rc.left+(cl[0]/cl[3]*.5+.5)*rc.width))+'px';bd.style.top=(rc.top+(.5-cl[1]/cl[3]*.5)*rc.height)+'px';bd.style.display='block'}else bd.style.display='none';
-  document.getElementById('cap').style.display=t>53.4&&t<56.6&&seg!=='x'?'block':'none';
-  const sh=document.getElementById('shout'),on=t>60.1&&t<61.7;sh.style.display=on?'block':'none';if(on)sh.style.transform='translate(-50%,-50%) scale('+(1+.25*Math.max(0,1-(t-60.1)*4)+.05*Math.sin(t*40))+')'}
+  document.getElementById('cap').style.display=t>53.4&&t<56.6&&(seg!=='x'&&!SI)?'block':'none';
+  const sh=document.getElementById('shout'),on=!SI&&t>60.1&&t<61.7;sh.style.display=on?'block':'none';if(on)sh.style.transform='translate(-50%,-50%) scale('+(1+.25*Math.max(0,1-(t-60.1)*4)+.05*Math.sin(t*40))+')'}
  // лучи
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);use(PR.beam);
  for(let i=0;i<4;i++){const A=FIX[i],B=[S[i*4],0,S[i*4+1]],mid=[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2];
@@ -384,8 +486,25 @@ function frame(ms){requestAnimationFrame(frame);if(!ready)return;
  gl.useProgram(SN);gl.uniformMatrix4fv(gl.getUniformLocation(SN,'M'),false,M);gl.uniform3fv(gl.getUniformLocation(SN,'uCam'),cam);
  gl.bindBuffer(gl.ARRAY_BUFFER,snowB);gl.bufferData(gl.ARRAY_BUFFER,snow,gl.DYNAMIC_DRAW);const sa=gl.getAttribLocation(SN,'p');gl.enableVertexAttribArray(sa);gl.vertexAttribPointer(sa,3,gl.FLOAT,false,0,0);
  for(let k=0;k<6;k++)if(k!==sa)gl.disableVertexAttribArray(k);gl.drawArrays(gl.POINTS,0,NS);gl.depthMask(true)}
-document.getElementById('go').onclick=()=>{document.getElementById('go').remove();mus.src='music.mp3';mus.loop=true;mus.play().then(()=>{useMus=true}).catch(()=>{BPM=124;OFF=0;chip()});mus.onerror=()=>{BPM=124;OFF=0;chip()};t0=performance.now()/1000;requestAnimationFrame(frame)};
-if(location.hash==='#auto')document.getElementById('go').click();
-document.addEventListener('keydown',e=>{if('fFаА'.includes(e.key)){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
-
+// ---- переключение песен ----
+const $id=x=>document.getElementById(x);let started=false;
+function setSong(i){SI=((i%SONGS.length)+SONGS.length)%SONGS.length;SS=SONGS[SI];BPM=SS.bpm;OFF=SS.off;lastMv=-1;lastT=0;gag=null;cf.k=0;t0=performance.now()/1000;
+ dancers.forEach(c=>{c.x=SI?(ORD[c.mi]-1.5)*1.6:c.mi===3?8:(c.i-1)*1.5;c.z=SI?.9:.5;c.hide=0;c.sk=0;c.sp=null;c.acro=null;c.v=0;c.walkK=0;c.yaw=0;c.fly=0;c.under=0});
+ $id('sname').textContent=(SI+1)+'. '+SS.n;[...$id('slist').children].forEach((e,k)=>e.classList.toggle('on',k===SI));
+ $id('now').textContent='♪ '+SS.n;$id('now').className='';void $id('now').offsetWidth;$id('now').className='go';
+ if(window.EXT)parent.postMessage({song:SI,f:SS.f},'*');else{mus.src=SS.f;mus.play().then(()=>{useMus=true}).catch(()=>{})}}
+SONGS.forEach((s,i)=>{const e=document.createElement('div');e.textContent=(i+1)+'. '+s.n;e.onclick=()=>{setSong(i);$id('slist').classList.remove('on')};$id('slist').appendChild(e)});
+$id('sprev').onclick=()=>setSong(SI-1);$id('snext').onclick=()=>setSong(SI+1);$id('sname').onclick=()=>$id('slist').classList.toggle('on');
+mus.addEventListener('ended',()=>setSong(SI+1));
+let barT;function barShow(){$id('sbar').classList.add('on');clearTimeout(barT);barT=setTimeout(()=>{if(!$id('slist').classList.contains('on'))$id('sbar').classList.remove('on')},3500)}
+addEventListener('mousemove',barShow);addEventListener('touchstart',barShow);
+const HP=location.hash.slice(1).split('='),AUTO=HP[0]==='auto',FIRST=Math.max(0,SONGS.findIndex(s=>s.k===(AUTO?HP[1]:HP[0])));
+function start(){if(started)return;started=true;$id('go').remove();requestAnimationFrame(frame);setSong(FIRST);barShow()}
+$id('go').onclick=start;
+addEventListener('message',e=>{const d=e.data;if(d&&d.step)setSong(SI+d.step)});
+if(AUTO||window.EXT){document.body.classList.add('emb');start();
+ // внутри церемонии: клик мимо панели песен и клавиши отдаём церемонии
+ addEventListener('click',e=>{if(!e.target.closest('#sbar'))parent.postMessage({next:1},'*')});addEventListener('keydown',e=>parent.postMessage({key:e.key},'*'))}
+else addEventListener('keydown',e=>{if('fFаА'.includes(e.key)){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+ if(!started)return;if(e.key==='ArrowRight'||e.key==='PageDown')setSong(SI+1);if(e.key==='ArrowLeft'||e.key==='PageUp')setSong(SI-1);if('lLдД'.includes(e.key)){$id('slist').classList.toggle('on');barShow()}});
 </script></body></html>
