@@ -26,7 +26,7 @@ body.hidecursor{cursor:none}
 h1.big{font-family:var(--serif);font-weight:900;font-size:7vw;line-height:1.02;text-align:center;padding:0 12vw}
 h2.cat{font-family:var(--serif);font-weight:900;font-size:6vw;line-height:1.05;text-align:center;padding:0 12vw;margin:2vh 0}
 .sub{font-size:1.9vw;opacity:.85;text-align:center;max-width:70vw;margin-top:2vh}
-.pres{margin-top:5vh;font-size:1.7vw;letter-spacing:.08em}
+.pres{margin-top:5vh;text-align:center;font-size:1.7vw;letter-spacing:.08em}
 .pres b{font-family:var(--serif);font-size:2.6vw;color:var(--gold);font-weight:700;letter-spacing:0;display:block;margin-top:.6vh}
 .z{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
 .star{color:var(--gold)}
@@ -318,7 +318,7 @@ function render(i,dir,keepVo){
   case 'tarot':h=`${BG}<div class="z"><div class="kicker">Перебивка</div><h2 class="cat gold">Гадание на Таро</h2><div class="sub">Карты знают, что ждёт нас в 2027-м</div></div><div class="cards"><div class="card">☾</div><div class="card">✦</div><div class="card">☉</div></div>`;break;
   case 'music':h=`${BG}<div class="z mtitle"><div class="kicker">Перебивка</div><h2 class="cat gold">Музыкальная пауза</h2></div><div class="dance"></div>`;break;
   case 'ph':h=`${BG}<div class="z"><h2 class="cat gold" style="font-size:4vw">${esc(st.title)}</h2>${phBox(st.what,st.path)}</div>`;break;
-  case 'final':h=`${BG}<div class="roll"><h1 class="big gold">С Новым 2027!</h1><div class="rt">Ведущие</div><div class="r">Никита и Ефим</div><div class="rt">Вручали</div>${[...new Set(Object.values(D.pres))].filter(x=>x!=='Ведущий').map(x=>`<div class="r">${esc(x)}</div>`).join('')}<div class="rt">В ролях</div>${D.credits.map(x=>`<div class="r">${esc(x)}</div>`).join('')}<div class="rt">Номинанты</div>${D.noms.map(n=>`<div class="r" style="font-size:2vw">${esc(n.t)}</div>`).join('')}<h1 class="big gold" style="margin:20vh 0">Новогодний<br>Оскар 2027</h1></div>`;break;
+  case 'final':h=`${BG}<div class="roll"><h1 class="big gold">С Новым 2027!</h1><div class="rt">Ведущие</div><div class="r">Никита и Ефим</div><div class="rt">Вручали</div>${[...new Set(Object.values(D.pres))].filter(x=>x!=='Ведущий').map(x=>`<div class="r">${esc(x)}</div>`).join('')}<div class="rt">Отдельный респект за новогоднее видео</div><div class="r">Лиза Горшкова</div><div class="rt">В ролях</div>${D.credits.map(x=>`<div class="r">${esc(x)}</div>`).join('')}<div class="rt">Номинанты</div>${D.noms.map(n=>`<div class="r" style="font-size:2vw">${esc(n.t)}</div>`).join('')}<h1 class="big gold" style="margin:20vh 0">Новогодний<br>Оскар 2027</h1></div>`;break;
   }
   el.innerHTML=h;
   const old=[...stage.children];stage.appendChild(el);
