@@ -137,6 +137,14 @@ h2.cat{font-family:var(--serif);font-weight:900;font-size:6vw;line-height:1.05;t
 .tc>*{position:absolute;inset:0;width:100%;height:100%;border-radius:.8vw;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 3px var(--gold),0 0 6vh rgba(231,195,114,.35),0 2vh 5vh #000b}.tc img{object-fit:cover}
 .tbk{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#5c0c14 0 .7vw,#7a0d12 .7vw 1.4vw);display:flex;align-items:center;justify-content:center;font-size:5vw;color:var(--gold)}.tbk:after{content:'';position:absolute;inset:.7vw;border:2px solid var(--gold);border-radius:.5vw}
 @keyframes tflip{0%{opacity:0;transform:translateY(-30vh) rotateY(180deg) rotateZ(var(--r))}35%{opacity:1;transform:translateY(0) rotateY(180deg) rotateZ(var(--r))}55%{transform:rotateY(180deg) rotateZ(var(--r)) scale(1.05)}100%{transform:rotateY(0) rotateZ(var(--r))}}
+.jx{position:relative;transform-style:preserve-3d;flex:none}.jx>*{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important;backface-visibility:hidden;-webkit-backface-visibility:hidden}.jx .crk{backface-visibility:visible;opacity:0;pointer-events:none}
+.shd{position:absolute;inset:0;pointer-events:none;background-size:100% 100%}.jnew{position:absolute;inset:0;width:100%;height:100%;border-radius:.8vw;animation:jin .55s both cubic-bezier(.15,1.5,.4,1),jgl 1.6s .6s ease-in-out infinite alternate}
+@keyframes jin{0%{transform:scale(1.7) rotate(-9deg);filter:brightness(4)}100%{transform:none;filter:none}}@keyframes jgl{from{box-shadow:0 0 0 3px #b06bff,0 0 3vh #8a2be2aa}to{box-shadow:0 0 0 3px #e2b4ff,0 0 9vh #a63cff}}
+.jfl{position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle at 72% 45%,#fff,#d9a6ff 45%,#5a138f);animation:jfl .75s both}@keyframes jfl{from{opacity:1}to{opacity:0}}
+.jsh{animation:jsh .5s linear}@keyframes jsh{0%,100%{transform:none}15%{transform:translate(1.2vw,-1vh)}35%{transform:translate(-1vw,.9vh)}55%{transform:translate(.7vw,.6vh)}75%{transform:translate(-.4vw,-.4vh)}}
+.jgo{position:absolute;z-index:8;pointer-events:none;font:900 6vh 'Yu Gothic','Hiragino Kaku Gothic ProN','MS Gothic','Noto Sans CJK JP',sans-serif;color:#7b2cff;-webkit-text-stroke:.25vh #1a0530;text-shadow:0 0 2vh #c48bff;animation:jgo 1.5s ease-in-out infinite alternate}@keyframes jgo{from{transform:rotate(-8deg) translateY(0) skewX(-10deg)}to{transform:rotate(-4deg) translateY(-1.6vh) skewX(-10deg) scale(1.08)}}
+.jbig{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:5vw;background:radial-gradient(ellipse at center,#4a1080ee,#0d0318fa 75%);transition:opacity .7s,transform .7s;animation:jfl2 .25s both}.jbig img{height:80vh;border-radius:1vw;rotate:var(--q);animation:jin .5s both cubic-bezier(.15,1.5,.4,1),jgl 1.2s .6s ease-in-out infinite alternate}
+.jbg{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 74% 45%,#7a24c866,#2a0a5055 45%,transparent 75%);animation:jfl2 .8s both}@keyframes jfl2{from{opacity:0}}
 .tcn{font-family:var(--serif);font-weight:700;color:var(--gold);font-size:1.5vw;line-height:1.25;text-align:center;margin-top:2.6vh;text-wrap:balance;animation:fadeup .8s 1.7s both}
 .tfin{z-index:2;display:grid;grid-template-columns:repeat(10,1fr);gap:1.6vh .8vw;width:79vw;margin-top:2vh}.tfin div{animation:pop .7s both;text-align:center}.tfin img,.tfin .no{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:.5vw;box-shadow:0 0 0 2px var(--gold),0 1vh 3vh #0009;display:block}.tfin .no{background:linear-gradient(160deg,#1c0f2b,#3b1d55)}.tfin b{display:block;font-size:.98vw;line-height:1.15;margin-top:.8vh}.tfin i{display:block;font-style:normal;font-size:.8vw;line-height:1.2;color:var(--gold);margin-top:.3vh}
 /* tarot */
@@ -396,9 +404,36 @@ function zoneOf(st){const t=st.t;
 function bgZone(st){if(st.t==='music'){if(bgKey)bgStop();return}const z=zoneOf(st);if(!z){if(bgKey)bgStop();return}
  if(bgKey===z[0]){clearInterval(bgFade);const tgt=z[1];let v=bgm.volume;bgFade=setInterval(()=>{v+=(tgt-v)*.2;bgm.volume=Math.max(0,Math.min(1,v));if(Math.abs(tgt-v)<.01)clearInterval(bgFade)},60);if(bgm.paused)bgm.play().catch(()=>{});return}
  bgPlay(z[0],z[1],true)}
-let winFan=null,hostA=null,danceF=null;
+let winFan=null,hostA=null,danceF=null,spA=null;
+// расклад Димы Бойцова: карты вертятся без остановки, раскалываются — и вместо них выходят призрак и дед с жуком
+const JOJO={'11-Justice':'jojo1','16-TheTower':'jojo2'},JT=5.2;
+function jojo(st,el){const live=()=>S[cur]===st&&el.isConnected,box=[];Object.values(JOJO).forEach(f=>{new Image().src=AP+'tarot/'+f+'.jpg'});
+ const a=spA=new Audio(AP+'bg/stand.mp3');a.preload='auto';a.volume=.85;
+ const crk=(()=>{let d='';for(let i=0;i<9;i++){const q=i*.7+.2,r=x=>[50+Math.cos(q+.18*Math.sin(x*9+i))*x*62,46*1.72+Math.sin(q+.18*Math.sin(x*9+i))*x*105];d+='M50 79';for(const x of [.2,.42,.65,1])d+='L'+r(x).map(v=>v.toFixed(1)).join(' ')}return `<svg class="crk" viewBox="0 0 100 172" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#fff" stroke-width="1.6"/><path d="${d}" fill="none" stroke="#b45cff" stroke-width=".7"/></svg>`})();
+ const add=(w,img,i)=>{const f=(img.src.match(/([^\/]+)\.jpg$/)||[])[1];w.insertAdjacentHTML('beforeend',crk);box.push({w,img,n:JOJO[f],i})};
+ el.querySelectorAll('.tc').forEach(w=>{w.style.animation='none';w.style.opacity=0;add(w,w.querySelector('img'),0)});
+ el.querySelectorAll('.mc img').forEach((img,i)=>{const w=document.createElement('div');w.className='jx';w.style.cssText=`width:6.6vw;height:11.4vw;opacity:0`;img.replaceWith(w);w.append(img);w.insertAdjacentHTML('beforeend','<div class="tbk" style="font-size:2vw;border-radius:.4vw">★</div>');add(w,img,i+1)});
+ const t0=performance.now();let hit=0;
+ const burst=()=>{const h=el.querySelector('.tr')||el;el.insertAdjacentHTML('beforeend','<div class="jbg"></div><div class="jfl"></div>');h.classList.add('jsh');later(()=>{el.querySelectorAll('.jfl').forEach(x=>x.remove());h.classList.remove('jsh')},800);
+  box.forEach(({w,img,n,i})=>{w.style.transform='none';w.querySelectorAll('.crk').forEach(x=>x.remove());if(!n)return;const src=img.src,r=()=>Math.random();[...w.children].forEach(x=>x.remove());w.style.transformStyle='flat';w.style.zIndex=5;
+   w.insertAdjacentHTML('beforeend',`<img class="jnew" src="${AP}tarot/${n}.jpg"${i?' style="border-radius:.4vw"':''}>`);
+   const B=[[0,0],[34,0],[70,0],[100,0],[100,38],[100,72],[100,100],[62,100],[28,100],[0,100],[0,64],[0,30]],M=B.map(p=>{const k=.4+.25*r();return [50+(p[0]-50)*k,46+(p[1]-46)*k]}),N=B.length,P=[];
+   for(let q=0;q<N;q++){const e=(q+1)%N;P.push([[50,46],M[q],M[e]],[M[q],B[q],B[e],M[e]])}
+   P.forEach(g=>{const c=g.reduce((s,p)=>[s[0]+p[0]/g.length,s[1]+p[1]/g.length],[0,0]),d=document.createElement('div');d.className='shd';d.style.cssText=`background-image:url(${src});clip-path:polygon(${g.map(p=>p.map(v=>v.toFixed(1)+'%').join(' ')).join(',')});transform-origin:${c[0]}% ${c[1]}%`;w.append(d);
+    const vx=(c[0]-50)*(.28+.3*r()),vy=(c[1]-46)*(.3+.3*r())-6*r(),rz=(r()-.5)*900,u=i?.6:1;
+    d.animate([{transform:'none',opacity:1,filter:'brightness(2.5)'},{transform:`translate(${vx*u}vw,${vy*u}vh) rotate(${rz*.5}deg) rotateX(${rz*.7}deg)`,opacity:1,filter:'none',offset:.45},{transform:`translate(${vx*1.7*u}vw,${vy*1.5*u+45}vh) rotate(${rz}deg) rotateX(${rz*1.6}deg)`,opacity:0}],{duration:1500+500*r(),easing:'cubic-bezier(.15,.7,.5,1)',fill:'forwards'}).onfinish=()=>d.remove()})});
+  later(()=>{el.insertAdjacentHTML('beforeend',`<div class="jbig"><img src="${AP}tarot/jojo1.jpg" style="--q:-5deg"><img src="${AP}tarot/jojo2.jpg" style="--q:5deg;animation-delay:.28s,1s">${[[9,12],[13,30],[8,52],[84,10],[87,30],[83,55],[47.5,8]].map(([x,y],i)=>`<div class="jgo" style="font-size:11vh;left:${x}vw;top:${y}vh;animation-delay:${-i*.3}s">ゴ</div>`).join('')}</div>`);const g=el.lastElementChild;later(()=>{g.style.opacity=0;g.style.transform='scale(.8)'},5200);later(()=>g.remove(),6000)},420);
+  [[91.5,16],[93,34],[91,66]].forEach(([x,y],i)=>later(()=>el.insertAdjacentHTML('beforeend',`<div class="jgo" style="left:${x}vw;top:${y}vh;animation-delay:${-i*.3}s">ゴ</div>`),6000+i*140))};
+ const step=()=>{if(!live())return;const t=(performance.now()-t0)/1000-.4;
+  if(t>JT-1.4&&hit<1){hit=1;bgStop()}if(t>JT-.5&&hit<2){hit=2;a.play().catch(()=>{})}
+  if(t>=JT){burst();later(()=>{let v=a.volume;const iv=setInterval(()=>{if(spA!==a)return clearInterval(iv);v-=.01;if(v<=.45)return clearInterval(iv);a.volume=v},80)},15000);return}
+  box.forEach(({w,n,i})=>{const u=Math.max(0,t-i*.15),dr=Math.min(1,u/.45),y=(1-(1-Math.pow(1-dr,3)))*-30,k=Math.max(0,(t-JT+.9)/.9),ang=n?180+360*(.42*u+.05*u*u*u):180+360*(.42*u+.05*u*u*u),j=k*k*.5;
+   w.style.opacity=dr;w.style.transform=`perspective(90vw) translate(${(Math.random()-.5)*j}vw,calc(${y}vh + ${(Math.random()-.5)*j}vw)) rotateY(${ang}deg) scale(${1+.07*k})`;if(n)w.querySelectorAll('.crk').forEach(x=>x.style.opacity=k)});
+  requestAnimationFrame(step)};step()}
 function onEnter(st,el){
   if(winFan&&st.t!=='win'){const f=winFan;winFan=null;let v=f.volume;const iv=setInterval(()=>{v-=.06;if(v<=0){clearInterval(iv);f.pause()}else f.volume=v},60)}
+  if(spA){const f=spA;spA=null;let v=f.volume;const iv=setInterval(()=>{v-=.07;if(v<=0){clearInterval(iv);f.pause()}else f.volume=v},50)}
+  if(st.t==='taro'&&st.p.name.startsWith('Дмитрий Бойцов'))jojo(st,el);
   backdrop(['standby','intro','host','lineup','cat','inter','nowin','final','grid','env'].includes(st.t)?'photo':'stage');
   if(st.t==='cat'||st.sting){const a=new Audio(AP+'sfx/sting.mp3');a.volume=.55;a.play().catch(()=>{})}
   if(st.vo)later(()=>playVO(st.vo),st.t==='cat'?2200:500);
