@@ -284,7 +284,7 @@ const ST={
  swim:{n:'BTS — Swim',kind:'circle',moves:['swim','walkit','wave','ystep'],col:[[.1,.6,1],[.2,.95,.95],[.3,.4,1],[.5,1,.9]]},
  dealer:{n:"Niko B — Why's this dealer?",kind:'line',say:[[34,36.5,'efim','ну что, едем?'],[37,39.5,'maks','поехали'],[78,81.5,'yulia','КТО ЭТО?!'],[83,86,'dima','ЗЛАВ ГНИДОВИЧ!!!']],moves:['toyman','robot','polly','fila'],col:[[.4,1,.4],[1,.9,.3],[.3,.9,.7],[.7,1,.3]]},
  lights:{n:'KATO, Jon — Turn the Lights Off',kind:'line',say:[[4,7.5,'efim','я не хочу уходить'],[14,17,'elvira','ВЫ ГДЕ БЫЛИ?!']],dark:1,moves:['party','barbie','shuffle','hype'],col:[[1,.2,.7],[.3,.4,1],[.8,.2,1],[.2,.9,1]]},
- uzi:{n:'Lil Uzi Vert — What You Saying',kind:'battle',solo:['efim','yulia','dima','katarina','vadim','liz'],say:[[8.4,11.5,'efim','а где я?'],[13,16,'efim','я в Москве?!'],[36,39,'vadim','ЗА ДОНБАСС!!!']],moves:['fila','harlem','skate','flexy'],col:[[1,.3,.8],[.6,.3,1],[1,.5,.9],[.3,.8,1]]},
+ uzi:{n:'Lil Uzi Vert — What You Saying',kind:'battle',solo:['efim','yulia','dima','katarina','vadim','liz'],say:[[8.4,11.5,'efim','а где я?'],[13,16,'efim','я в Москве?!'],[36,39.6,'vadim','ЗА ДОНБАСС!!!'],[41.2,43.6,'katarina','Вадим, всё, тихо…'],[44,46.6,'lizas','потолок-то за что?!'],[47,49.6,'vadim','…больше не буду']],moves:['fila','harlem','skate','flexy'],col:[[1,.3,.8],[.6,.3,1],[1,.5,.9],[.3,.8,1]]},
  warhol:{n:'Kai Angel — andy warhol',kind:'line',moves:['pop','walkout','toyman','single','flexy'],col:[[1,1,1],[1,.2,.3],[1,.95,.9],[.9,.1,.5]]},
  bumer:{n:'Aarne, Платина — На бумере',kind:'line',say:[[34,37,'nikitaf','ДОРОГУ!'],[47,50,'sasha','БИ-БИП']],moves:['cwalk','bounce','harlem','lockit'],col:[[.4,.5,1],[1,.6,.2],[.8,.85,1],[1,.3,.2]]},
  nanana:{n:'Aarne, Toxi$, OG Buda — NaNaNa',kind:'line',say:[[5,8,'yulia','ОПЯТЬ НА САМОКАТ?!'],[9,12.4,'nekit','на-на-на'],[17,20,'yulia','Я ЖЕ ГОВОРИЛА!'],[23.4,26,'nekit','ну Юль…'],[28,32,'yulia','живой, и ладно ♥']],moves:['bk','shamv','barbie','cabbage'],col:[[1,.5,.1],[1,.2,.4],[1,.8,.2],[.9,.3,1]]},
@@ -454,6 +454,7 @@ const GIRLS=['yulia','dasha','lizam','lizas','olya','elvira','katarina','sasha',
 const EX=CAST.slice(4);                                                // все, кроме четвёрки из «Династии»
 for(let mi=4;mi<CAST.length;mi++)dancers.push({mi,i:3,x:0,z:-2,v:0,yaw:0,move:DMOVES[mi%DMOVES.length],prev:null,blendT:0,walkK:0});
 Object.assign(DANCE,{
+ calm(ph){const r={},w=.12*Math.sin(ph*Math.PI);r['UpperArm.L']=[-1.2+w,0,.05];r['UpperArm.R']=[-1.0-w,0,-.05];r['Forearm.L']=[-.25,0,.2];r['Forearm.R']=[-.25,0,-.2];r.Head=[.1,0,.12];r.Chest=[.1,0,0];return {hip:[0,0,0],r}},
  cringe(ph){const r={},w=Math.sin(ph*.35);r['UpperArm.L']=[-.62,0,.12];r['UpperArm.R']=[-.7,0,-.12];r['Forearm.L']=[-.5,0,1.35];r['Forearm.R']=[-.42,0,-1.4];r.Head=[.06,.35*w,.1*Math.sin(ph*.21)];r.Hips=[0,0,.07];r.Chest=[-.05,0,-.04];return {hip:[-.05,0,0],r}},
  facepalm(ph){const p=DANCE.cringe(ph);p.r['UpperArm.R']=[-1.5,0,-.2];p.r['Forearm.R']=[-1.75,0,-.45];p.r.Head=[.4,.1*Math.sin(ph),0];return p},
  film(ph){const r={};r['UpperArm.L']=[-1.35,0,.12];r['UpperArm.R']=[-1.35,0,-.12];r['Forearm.L']=[-.35,0,.3];r['Forearm.R']=[-.35,0,-.3];r.Head=[.05,.1*Math.sin(ph*.5),0];return {hip:[0,-.03,0],r}},
@@ -482,7 +483,7 @@ function mv(S,b,h,i){i=i||0;if(S.k==='nobody'){const x=tox(b*60/S.bpm+S.off,b,i%
 function rank(c,b){const k=Math.floor(b/32),n=FLOOR.length,i=FLOOR.indexOf(nm(c));return ((i*7-k*6)%n+n*9)%n}
 const ROWB=j=>{const r=j<5?0:j<10?1:2,k=j-r*5,n=r<2?5:4;return [(k-(n-1)/2)*(r===1?1.55:1.45)+(r===1?.35:0),-.95-r*.95]};
 // в эти секунды в центре история: остальные отходят назад
-const FOCUS={dealer:[32,45],lights:[0,20],uzi:[32.5,42.5],malo:[36.5,56],nanana:[3,36],hurricane:[46,92]},focus=(S,t)=>{const f=FOCUS[S.k];return f&&t>=f[0]&&t<f[1]};
+const FOCUS={dealer:[32,45],lights:[0,20],uzi:[32.5,51],malo:[36.5,56],nanana:[3,36],hurricane:[46,92]},focus=(S,t)=>{const f=FOCUS[S.k];return f&&t>=f[0]&&t<f[1]};
 function lead(kind,j,b,camYaw,S,h,c){const P=mv(S,b,h,j),x=(j-2.5);
  switch(kind){
  case 'circle':{const a=j*Math.PI/3+b*.045,r=1.55+.25*Math.sin(b*Math.PI/8);return {pos:[Math.cos(a)*r*1.35,1.05+Math.sin(a)*r*.95],glide:1,speed:4,face:Math.floor(b/16)%2?camYaw:Math.atan2(-Math.cos(a),-Math.sin(a)),pose:P}}
@@ -553,8 +554,9 @@ function special(n,c,t,b,camYaw,S,h){const k=S.k,face=(x,z)=>Math.atan2(x-c.x,z-
   if(t>11)return n==='maks'?{pos:[.3,2.2],face:face(-1,2.2),pose:DANCE.sorry(b)}:{pos:[1.4,2.2],face:camYaw,pose:t<14?DANCE.pockets(b):DANCE.sorry(b)};
   if(n==='maks')return {snap:[x,z],yaw:-Math.PI/2+.35,pose:DANCE.carry(b)};return {snap:[x+.1,z+.05],yaw:0,pose:DANCE.carried(b),acro:{z:Math.PI/2-.12,h:.95,y:.86}}}
  if(k==='lights'&&t<20&&n==='elvira')return {pos:[-.9,2.2],face:Math.PI/2,pose:t>10?DANCE.scold(b):DANCE.wait(b)};
- if(k==='uzi'&&n==='vadim'&&t>33&&t<43)return {pos:[-1.6,2.2],speed:4,face:camYaw,pose:DANCE.rifle(b,t>36&&t<41?1:0)};
- if(k==='uzi'&&t>35.8&&t<41)return {pos:[c.x,c.z],face:face(-1.6,2.2),pose:DANCE.shock(b,.5)};
+ if(k==='uzi'&&t>33&&t<51){if(n==='vadim')return {pos:[-1.6,2.2],speed:4,face:t>46.8?face(who('katarina').x,who('katarina').z)*.6:camYaw,pose:t<41.6?DANCE.rifle(b,t>36&&t<41?1:0):t<46.8?DANCE.sorry(b):DANCE.hug(b/2)};
+  if(t>39&&(n==='katarina'||n==='lizas')){const K=n==='katarina',x=-1.6+(K?(t>46.8?.42:.62):-.66),nr=Math.abs(c.x-x)<.25;return {pos:[x,K?2.25:2.15],speed:4.6,face:nr?face(-1.6,2.2)+(K?.3:-.3):undefined,pose:K?DANCE.hug(b/2):t<43.8||t>47?DANCE.calm(b):DANCE.scold(b)}}}
+ if(k==='uzi'&&t>35.8&&t<41&&n!=='vadim')return {pos:[c.x,c.z],face:face(-1.6,2.2),pose:DANCE.shock(b,.5)};
  if(k==='bumer'&&(n==='nikitaf'||n==='sasha')&&t>31&&t<66){const x=carX(t),s=n==='sasha';return {snap:[x-.25*(s?1:-1),2.15+(s?.32:-.32)],yaw:t>38&&t<58?(s?.15:.35):Math.PI/2,y:.38,pose:t>38&&t<58?DANCE.hype(b,.4):DANCE.ride()}}
  if(k==='bumer'&&t>33&&t<64&&rank(c,b)<6){const r=rank(c,b);return {pos:[(r-2.5)*1.25,-.35],face:t>37&&t<58?camYaw:face(carX(t),2.15),pose:mv(S,b,h,r)}}
  if(k==='malo'&&n==='maks'&&t>37&&t<56)return {pos:[.6,2.3],speed:4,face:camYaw,pose:t<44?DANCE.wait(b):DANCE.pose1(b)};
@@ -581,7 +583,7 @@ function props(t,b,S){const k=S.k;drawRoom(t,b,S,heat(S,t));
  if(k==='newyear'&&t<=205){const l=who('liz');box(phoneM,l.x+Math.sin(l.yaw)*.55,1.62,l.z+Math.cos(l.yaw)*.55,1,l.yaw+Math.PI)}
  if(k==='stiralka')box(washM,-4.6,.03*Math.abs(Math.sin(b*Math.PI*4)),3.05,1,.55);
  if(k==='bumer'&&t>31&&t<66)box(carM,carX(t),t>38&&t<58?.03*Math.abs(Math.sin(b*Math.PI)):0,2.15,1,0);
- if(k==='uzi'&&t>33&&t<43){const v=who('vadim'),s=t>36&&t<41,x=v.x+Math.sin(v.yaw)*.3,z=v.z+Math.cos(v.yaw)*.3;drawModel(gunM.buf,gunM.n,mul(trs([x,1.95+(s?.03*Math.sin(t*60):0),z],qax(0,1,0,v.yaw)),trs([0,0,0],qax(1,0,0,-1.25))),null,[.2,.2,.2]);
+ if(k==='uzi'&&t>33&&t<41.8){const v=who('vadim'),s=t>36&&t<41,x=v.x+Math.sin(v.yaw)*.3,z=v.z+Math.cos(v.yaw)*.3;drawModel(gunM.buf,gunM.n,mul(trs([x,1.95+(s?.03*Math.sin(t*60):0),z],qax(0,1,0,v.yaw)),trs([0,0,0],qax(1,0,0,-1.25))),null,[.2,.2,.2]);
   if(s&&Math.floor(t*14)%2){const f=.16+.12*Math.random();box(flashM,x+Math.sin(v.yaw)*.25,2.75,z+Math.cos(v.yaw)*.25,[f,f*1.8,f],t*20,[1,.8,.4])}
   if(s)for(let i=0;i<10;i++){const u=(t*1.6+i*.1)%1;box(flashM,v.x+Math.sin(i*2.4)*u*1.2,6.2-5.4*u*u,v.z-.3+Math.cos(i*1.7)*u,.07,i,[.2,.2,.2])}}
  if(k==='djo'){const s=who('starshiy');for(let i=0;i<6;i++){const u=(t*.9+i/6)%1,e=i%2?1:-1;box(tearM,s.x+Math.sin(s.yaw)*.42+Math.cos(s.yaw)*e*(.17+.12*u),1.72+.25*Math.sin(u*2.2)-1.6*u*u,s.z+Math.cos(s.yaw)*.42-Math.sin(s.yaw)*e*(.17+.12*u),.075,0,[.3,.4,.5])}}
@@ -591,7 +593,7 @@ function props(t,b,S){const k=S.k;drawRoom(t,b,S,heat(S,t));
 function songCam(t,b,S){const cn=document.getElementById('cnt'),co=S.k==='hurricane'&&t>47&&t<91;if(cn.on_!==co){cn.on_=co;cn.style.display=co?'block':'none'}if(co)cn.lastChild.textContent=Math.floor(t*2)%2?'13:00':'13 00';const sw=Math.sin(b*Math.PI/32),k=S.k,h=heat(S,t),pk=1-Math.pow(b%1,.5);
  if(k==='dealer'&&t>33&&t<44)return [t<40?.9:2.4,1.4,6,.1,1.9];
  if(k==='lights'&&t<19)return [Math.max(.4,Math.min(3.2,6.6-t*.7)),1.6,6.2,.05,2];
- if(k==='uzi'&&t>33.5&&t<42)return [-1.2,1.5,5.2,.25,1.3];
+ if(k==='uzi'&&t>33.5&&t<50.5)return [-1.4,1.5,5.2-.7*ez((t-40.5)/2),.25-.15*ez((t-40.5)/2),1.3+.35*ez((t-40.5)/2)];
  if(gag&&SI)return [gag.c.x+gag.dir*(t-gag.t0>2.4?.6:0),gag.z0-.2,5.6,.05,1.9,1.1];if(k==='nanana'&&t>3&&t<36){const n=who('nekit');return [n.x+(t<13?.5:.3),2,5.2,0,1.7]}if(k==='uzi'&&t<18)return [who('efim').x*.8,1.6,5.4,.05,1.8];
  if(k==='hurricane'&&t>47&&t<91)return [0,.3,8.6-.8*Math.sin((t-47)*.12),.5*Math.sin((t-47)*.13),3.1-.7*Math.sin((t-47)*.21),1];
  if(k==='dealer'&&t>75&&t<87)return [.4,-1.2,8.2-1.4*ez((t-76)/4),.1,3.5,2.3];
