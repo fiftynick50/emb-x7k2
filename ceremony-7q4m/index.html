@@ -413,7 +413,7 @@ function onEnter(st,el){
   if(st.t==='final'){later(()=>confetti(300),400);later(()=>confetti(300),2500)}
   if(st.t==='music'){const box=el.querySelector('.dance'); // 3D-танцпол со своей музыкой, крутится по кругу до следующего клика
     later(()=>{const f=document.createElement('iframe');f.src='dance/vox.html#auto';f.allow='autoplay';f.tabIndex=-1;box.appendChild(f);f.onload=()=>{box.classList.add('on');window.focus()};danceF=f},1900)}
-  else if(danceF){const f=danceF;danceF=null;try{const m=f.contentDocument.getElementById('mus');const iv=setInterval(()=>{const v=m.volume-.08;if(v<=0){clearInterval(iv);m.pause()}else m.volume=v},50)}catch(e){}}
+  else if(danceF){const f=danceF;danceF=null;try{f.contentWindow.postMessage({stop:1},'*');const m=f.contentDocument.getElementById('mus');const iv=setInterval(()=>{const v=m.volume-.08;if(v<=0){clearInterval(iv);m.pause()}else m.volume=v},50)}catch(e){}}
   if(st.t==='hm'){const v=el.querySelector('video');if(v){const after=()=>{if(S[cur]!==st||st.aft===el)return;st.aft=el;el.querySelector('.hold')?.classList.remove('hold');later(()=>{playVO(st.vo+'b');duck(.13);voEnd(()=>duck(.35))},200)};
     v.onended=after;v.onerror=after;later(()=>duck(.13),450);later(()=>{duck(.05);v.play().catch(after)},4500)}} // диктор объявил → видео → признание
   if(st.t==='video'){const v=el.querySelector('video');const ph=el.querySelector('.vph');v.onerror=()=>{v.parentNode.style.display='none';ph.style.display='flex'};v.play().catch(()=>{});}
